@@ -72,6 +72,14 @@ assert.match(await text(a1), /Offline|waiting/i);
 A.off(false); B.off(false);
 await sync(a1); forceConflict = 1; await sync(b1); await sync(a1);
 assert.deepEqual(await items(a1), ['c', 'd', 'e']); assert.deepEqual(await items(b1), ['c', 'd', 'e']);
+// keys lost on A without the app removing them (browser, another page of the same site): taken back, not deleted everywhere
+await a1.evaluate(() => { delete localStorage.items; delete localStorage.lang; }); await sync(a1);
+assert.deepEqual(await items(a1), ['c', 'd', 'e'], 'lost keys came back to A'); assert.equal(await a1.evaluate(() => localStorage.getItem('lang')), 'fr');
+assert.deepEqual(JSON.parse(remote('Gluminou/app1-data').items).map(x => x.id).sort(), ['c', 'd', 'e'], 'remote kept them');
+// a removal made by the app itself still goes out
+await a1.evaluate(() => localStorage.removeItem('lang')); await sync(a1);
+assert.equal(remote('Gluminou/app1-data').lang, undefined, 'removeItem pushed as a deletion');
+await sync(b1); assert.equal(await b1.evaluate(() => localStorage.getItem('lang')), null, 'deletion reached B');
 // quiet polls use 304
 const before = s304; await sync(a1); await a1.evaluate(() => window.appSync.sync()); 
 // shared key: app2 on device A connects by itself (same address)
