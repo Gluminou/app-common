@@ -11,7 +11,7 @@ await new Promise(r => srv.listen(0, r)); const base = `http://127.0.0.1:${srv.a
 // fake GitHub: repos Gluminou/app1-data and app2-data, keys with permissions
 const repos = { 'Gluminou/app1-data': { file: null, sha: null, n: 0 }, 'Gluminou/app2-data': { file: null, sha: null, n: 0 } };
 const keys = { FULL: { 'Gluminou/app1-data': 'rw', 'Gluminou/app2-data': 'rw' }, WIFE: { 'Gluminou/app2-data': 'r' } };
-let puts = 0, s304 = 0, forceConflict = 0;
+let puts = 0, s304 = 0, forceConflict = 0, bigFile = false, badBlob = 0;
 const offline = new Set();
 async function gh(route, dev) {
   if (offline.has(dev)) return route.abort('internetdisconnected');
@@ -19,14 +19,18 @@ async function gh(route, dev) {
   const json = (status, body, h = {}) => route.fulfill({ status, headers: { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-expose-headers': 'ETag', ...h }, body: body == null ? '' : JSON.stringify(body) });
   if (req.method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'Authorization, Content-Type, If-None-Match', 'access-control-allow-methods': 'GET, PUT' } });
   if (!keys[tok]) return json(401, { message: 'Bad credentials' });
-  const m = url.pathname.match(/^\/repos\/([^/]+\/[^/]+)(\/contents\/data\.json)?$/); const name = m && m[1], perm = keys[tok][name], R = repos[name];
+  const m = url.pathname.match(/^\/repos\/([^/]+\/[^/]+)(\/contents\/data\.json|\/git\/blobs\/(\w+))?$/); const name = m && m[1], perm = keys[tok][name], R = repos[name];
   if (!R || !perm) return json(404, { message: 'Not Found' });
+  if (m[3]) { // blob by sha, used when the file is over 1 MB
+    if (badBlob > 0) { badBlob--; return json(200, { sha: m[3], content: '' }); }
+    return m[3] === R.sha ? json(200, { sha: R.sha, encoding: 'base64', content: Buffer.from(R.file).toString('base64') }) : json(404, { message: 'Not Found' });
+  }
   if (!m[2]) return json(200, { full_name: name });
   if (req.method() === 'GET') {
     if (!R.file) return json(404, { message: 'Not Found' });
     const etag = `"${R.sha}"`;
     if (req.headers()['if-none-match'] === etag) { s304++; return route.fulfill({ status: 304, headers: { 'access-control-allow-origin': '*', etag } }); }
-    return json(200, { sha: R.sha, content: Buffer.from(R.file).toString('base64') }, { etag });
+    return json(200, { sha: R.sha, content: bigFile ? '' : Buffer.from(R.file).toString('base64'), encoding: bigFile ? 'none' : 'base64' }, { etag });
   }
   if (req.method() === 'PUT') {
     if (perm !== 'rw') return json(403, { message: 'Resource not accessible by personal access token' });
@@ -80,6 +84,12 @@ assert.deepEqual(JSON.parse(remote('Gluminou/app1-data').items).map(x => x.id).s
 await a1.evaluate(() => localStorage.removeItem('lang')); await sync(a1);
 assert.equal(remote('Gluminou/app1-data').lang, undefined, 'removeItem pushed as a deletion');
 await sync(b1); assert.equal(await b1.evaluate(() => localStorage.getItem('lang')), null, 'deletion reached B');
+// file over 1 MB: read through its blob; a blob that comes back unreadable must not wipe anything
+bigFile = true; await a1.evaluate(() => localStorage.setItem('lang', 'en')); await sync(a1);
+assert.equal(remote('Gluminou/app1-data').lang, 'en', 'big file read through its blob');
+badBlob = 1; await b1.evaluate(() => localStorage.setItem('lang', 'es')); await sync(b1);
+assert.deepEqual(await items(b1), ['c', 'd', 'e'], 'bad read left B alone'); assert.deepEqual(JSON.parse(remote('Gluminou/app1-data').items).map(x => x.id).sort(), ['c', 'd', 'e'], 'bad read wiped nothing');
+await sync(b1); assert.equal(remote('Gluminou/app1-data').lang, 'es', 'next round went through'); bigFile = false;
 // quiet polls use 304
 const before = s304; await sync(a1); await a1.evaluate(() => window.appSync.sync()); 
 // shared key: app2 on device A connects by itself (same address)
