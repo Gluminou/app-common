@@ -33,3 +33,7 @@ jobs:
       # The folded footer: one line, the gear opens the sync section and the update tools.
       - name: Folded footer
         run: node test/footer.mjs
+      # Two releases in the same minute still get two rising build stamps,
+      # and verify.mjs refuses a release whose build does not go up.
+      - name: Build stamps always go up
+        run: node test/release.test.mjs
