@@ -45,5 +45,12 @@ assert.equal(await p.locator('#app-updates #app-sync').count(), 0, 'sync section
 // a refused key: the sync section shows by itself, folded footer or not
 good.delete('GOOD'); await p.evaluate(() => window.appSync.sync()); await p.waitForTimeout(500);
 assert.ok(await p.locator('#app-sync').isVisible(), 'an error stays visible'); assert.match(await line.innerText(), /refusée/);
+// an app that puts the sync section in its own settings keeps it there, open
+good.add('GOOD'); const q = await ctx.newPage(); q.on('pageerror', e => errs.push(String(e)));
+await q.goto(`${base}/app5/`); await q.waitForTimeout(600);
+assert.match(await q.locator('.au-line').innerText(), /Synchronisé/);
+assert.ok(await q.locator('#settings #app-sync [data-as=now]').isVisible(), 'sync section stays in the settings');
+await q.click('.au-more'); await q.waitForTimeout(100);
+assert.ok(await q.locator('#settings #app-sync').count(), 'not moved into the footer');
 assert.deepEqual(errs, []);
 await browser.close(); srv.close(); console.log('footer: ok');

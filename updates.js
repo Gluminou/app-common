@@ -42,7 +42,7 @@
     '.au-more[aria-expanded="true"]{opacity:1;background:rgba(127,127,127,.15)}.au-more svg{width:18px;height:18px}' +
     '.au-more:focus-visible{outline:2px solid var(--au-accent,#0f6b5c);outline-offset:2px}' +
     '.au-box{width:100%;display:grid;gap:10px;justify-items:center}.au-box[hidden]{display:none}.au-body{display:contents}' +
-    'html.au-compact .as.as-quiet:not(.as-in){display:none}.au-box .as{padding:4px 0 0}' +
+    '.as.as-fold.as-quiet:not(.as-in){display:none}.au-box .as{padding:4px 0 0}' +
     '.au .au-v{opacity:.75;font-variant-numeric:tabular-nums}.au .au-v b{opacity:1;font-weight:700}' +
     '.au-btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:9px 16px;cursor:pointer;min-width:200px;border:1px solid var(--au-accent,#0f6b5c);background:transparent;color:var(--au-accent,#0f6b5c)}' +
     '.au-btn.au-go{background:var(--au-accent,#0f6b5c);color:#fff}.au-btn:disabled{opacity:.55;cursor:default}' +
@@ -57,12 +57,15 @@
 
   var host, bar, line, box, body, syncHome = null;
   var GEAR = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+  // The sync section folds into the line only where it sits right above the footer (an app can put it elsewhere, in its settings).
+  function foldCheck() { var s = document.getElementById('app-sync'); if (s && host && !box.contains(s)) s.classList.toggle('as-fold', s.nextElementSibling === host); }
+  window.addEventListener('appsyncstatus', function () { if (host) foldCheck(); });
   // Open or fold the footer. Open, the sync section (sync.js, #app-sync) moves inside it, under the line.
   function more(open) {
     U.more = open; box.hidden = !open;
     document.documentElement.classList.toggle('app-more', open);
     var s = document.getElementById('app-sync');
-    if (open && s && !box.contains(s)) { syncHome = { p: s.parentNode, n: s.nextSibling }; box.insertBefore(s, body); s.classList.add('as-in'); }
+    if (open && s && !box.contains(s) && s.classList.contains('as-fold')) { syncHome = { p: s.parentNode, n: s.nextSibling }; box.insertBefore(s, body); s.classList.add('as-in'); }
     if (!open && s && box.contains(s)) {
       s.classList.remove('as-in');
       if (syncHome && syncHome.p && syncHome.p.isConnected) syncHome.p.insertBefore(s, syncHome.n && syncHome.n.parentNode === syncHome.p ? syncHome.n : null);
@@ -74,7 +77,7 @@
     var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
     host = document.getElementById('app-updates');
     if (!host) { host = document.createElement('footer'); host.id = 'app-updates'; document.body.appendChild(host); }
-    host.classList.add('au'); document.documentElement.classList.add('au-compact');
+    host.classList.add('au');
     // folded by default: one line (sync state from sync.js, version, ⚙). The gear opens the rest, with the sync section.
     host.innerHTML = '<div class="au-line"></div><div class="au-box" hidden><div class="au-body"></div></div>';
     line = host.querySelector('.au-line'); box = host.querySelector('.au-box'); body = host.querySelector('.au-body');
@@ -100,6 +103,7 @@
       (avail ? '<button type="button" class="au-btn au-go"' + (U.state === 'updating' ? ' disabled' : '') + '>' + esc(T.update) + '</button>' : '') +
       '<button type="button" class="au-more" aria-expanded="' + U.more + '" aria-label="' + esc(T.more) + '" title="' + esc(T.more) + '">' + GEAR + '</button>';
     if (window.appSync && window.appSync.paint) window.appSync.paint();
+    foldCheck();
     body.innerHTML =
       '<div class="au-v"><b>' + esc(NAME) + '</b> ' + T.version + ' ' + esc(REL || BUILD) + (DATE ? ' · ' + esc(fmt(DATE)) : '') + '</div>' +
       (avail ? '<div><b>' + esc(T.ready(newVer())) + '</b></div>' + notes : '') +
