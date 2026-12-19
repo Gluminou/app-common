@@ -5,7 +5,7 @@ The master copies of the files every Gluminou app shares, so all the apps follow
 | File here | Copied into each app as | What it does |
 | --- | --- | --- |
 | `sync.js` | `sync.js` | Sync between devices through a private `Gluminou/<app>-data` repo, one GitHub key per person |
-| `updates.js` | `updates.js` | Version number, Check for update, What's new, the update bar |
+| `updates.js` | `updates.js` | Version number, Check for update, What's new, the update bar. Folded by default into one line (sync state, version, a gear); the gear opens the sync section and the update tools. A sync error stays open. |
 | `ci/verify.mjs` | `.github/verify.mjs` | CI: syntax, version in step, the page loads without errors or missing files |
 | `ci/check-common.mjs` | `.github/check-common.mjs` | CI: this list is respected (shared files identical to the masters, home-screen install complete) |
 | `tools/release.mjs` | `tools/release.mjs` | Publishes a version: page, `version.json` and `changelog.json` in step |
@@ -43,4 +43,5 @@ Every app has:
 node test/merge.test.mjs     # merge rules of sync.js
 node test/e2e.mjs            # two simulated devices against a fake GitHub (needs Playwright)
 node test/lock.mjs           # the key screen, content arriving, revoked key, disconnect
+node test/footer.mjs         # the folded footer: one line, the gear opens sync and updates
 ```
