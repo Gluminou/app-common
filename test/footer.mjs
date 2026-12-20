@@ -28,10 +28,11 @@ assert.ok(await p.locator('#app-sync [data-as=open]').isVisible(), 'connect visi
 await p.click('[data-as=open]'); await p.fill('input[name=k]', 'GOOD'); await p.click('#app-sync button[type=submit]'); await p.waitForTimeout(600);
 // connected: one line, the sync section folded away
 const line = p.locator('.au-line');
-assert.match(await line.innerText(), /Synchronisé/); assert.match(await line.innerText(), /App4 1\.2\.0/);
+assert.match(await line.innerText(), /Synchronisé/); assert.match(await line.innerText(), /1\.2\.0/); assert.doesNotMatch(await line.innerText(), /App4/, 'the line keeps to the version number');
 assert.equal(await p.locator('#app-sync').isVisible(), false, 'sync section folded');
 assert.equal(await p.locator('.au-box').isVisible(), false, 'update tools folded');
 const h = await p.locator('#app-updates').boundingBox(); assert.ok(h.height < 60, 'footer is one short line, got ' + h.height);
+assert.equal(await p.evaluate(() => { const r = [...document.querySelectorAll('.au-line > *')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect().top); return new Set(r.map(Math.round)).size <= 1 || Math.max(...r) - Math.min(...r) < 12; }), true, 'sync state, version and gear on one line at 375 px');
 // the gear opens both, the sync section inside the footer
 await p.click('.au-more'); await p.waitForTimeout(100);
 assert.ok(await p.locator('#app-sync [data-as=now]').isVisible(), 'sync now visible when open');
