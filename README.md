@@ -5,7 +5,7 @@ The master copies of the files every Gluminou app shares, so all the apps follow
 | File here | Copied into each app as | What it does |
 | --- | --- | --- |
 | `sync.js` | `sync.js` | Sync between devices through a private `Gluminou/<app>-data` repo, one GitHub key per person |
-| `updates.js` | `updates.js` | Version number, Check for update, What's new, the update bar. Folded by default into one line (sync state, version, a gear); the gear opens the sync section and the update tools. A sync error stays open. |
+| `updates.js` | `updates.js` | Version number, Check for update, What's new, the update bar. Folded by default into one line (sync state, version, a gear); the gear opens the sync section and the update tools. A sync error stays open. Optional `window.APP_FOOTER_LINKS` adds an app's own links behind the gear (none by default). |
 | `ci/verify.mjs` | `.github/verify.mjs` | CI: syntax, version in step, the build of the last release above the one before, the page loads without errors or missing files |
 | `ci/check-common.mjs` | `.github/check-common.mjs` | CI: this list is respected (shared files identical to the masters, home-screen install complete) |
 | `tools/release.mjs` | `tools/release.mjs` | Publishes a version: page, `version.json` and `changelog.json` in step. The build stamp is the UTC minute, but always above the previous build, so two releases in the same minute still differ |

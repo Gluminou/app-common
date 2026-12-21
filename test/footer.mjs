@@ -53,5 +53,12 @@ assert.match(await q.locator('.au-line').innerText(), /Synchronisé/);
 assert.ok(await q.locator('#settings #app-sync [data-as=now]').isVisible(), 'sync section stays in the settings');
 await q.click('.au-more'); await q.waitForTimeout(100);
 assert.ok(await q.locator('#settings #app-sync').count(), 'not moved into the footer');
+// an app's own links (APP_FOOTER_LINKS) sit behind the gear; none by default
+assert.equal(await q.locator('.au-lnk').count(), 0, 'no link by default');
+await q.click('.au-more'); await q.evaluate(() => { window.APP_FOOTER_LINKS = () => [{ label: 'Admin', href: '#admin' }]; });
+await q.click('.au-more'); await q.waitForTimeout(100);
+assert.ok(await q.locator('.au-box .au-lnk').isVisible(), 'the link shows when the footer is open');
+await q.click('.au-lnk'); await q.waitForTimeout(100);
+assert.equal(new URL(q.url()).hash, '#admin', 'the link goes to its page'); assert.equal(await q.locator('.au-box').isVisible(), false, 'and the footer folds');
 assert.deepEqual(errs, []);
 await browser.close(); srv.close(); console.log('footer: ok');
