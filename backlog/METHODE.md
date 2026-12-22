@@ -12,19 +12,25 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 
 ## Le cycle
 
-1. **Entrée.** Chaque bug, demande ou idée devient une carte tout de suite, même si elle est traitée dans la foulée. Avant de créer, chercher une carte qui couvre déjà le sujet et la compléter.
+1. **Entrée.** Chaque bug, demande ou idée devient une carte tout de suite, même si elle est traitée dans la foulée, et d'où qu'elle vienne : conversation principale, fil de travail, remarque sur une capture. Avant de créer, chercher une carte qui couvre déjà le sujet et la compléter. Dire à Glums les ID créés ou complétés.
 2. **Tri.** Une nouvelle carte arrive dans « À trier ». Elle y reste tant que Glums ne l'a pas placée. Une carte non triée n'est pas développée.
 3. **Limite de développement.** La barre rouge. Rien en dessous n'est développé ni publié, même si le code est déjà prêt : il attend que la carte remonte.
 4. **Choix du travail suivant.** Relire l'ordre enregistré juste avant de choisir, jamais de mémoire. Prendre la carte la plus haute au-dessus de la limite qui n'est ni en cours ni bloquée. Si elle est bloquée, dire par quoi et passer à la suivante.
-5. **En cours.** Mettre l'étape dans `s` dès le début du travail. La carte quitte la liste, passe dans le kanban et garde sa place dans l'ordre.
+5. **En cours.** Mettre l'étape dans `s` dès le début du travail. La carte quitte la liste, passe dans le kanban et garde sa place dans l'ordre. `s` vaut aussi réservation : une carte qui porte `s` appartient au fil qui l'a posée, un autre fil ne la prend pas.
 6. **Livraison.** Mettre la version dans `d`, la date UTC dans `w`, retirer `s`. La carte passe dans « Terminé depuis ta dernière visite » et dans « Livré ».
-7. **Compte rendu.** Citer les ID des cartes livrées dans la note de version et dans la réponse à Glums.
+7. **Compte rendu.** Citer les ID des cartes livrées dans la note de version et dans la réponse à Glums. La page ne prévient personne quand elle est fermée : c'est ce message qui l'avertit.
 
-**Exception P0.** Un bug qui empêche d'utiliser l'application est corrigé et publié tout de suite, sans attendre le tri. Il a quand même sa carte, dont le texte dit « exception P0 », la cause et la version du correctif. Rien d'autre ne passe par cette exception.
+**Livraison partielle.** Si une partie seulement est livrée, la carte reste ouverte et son texte dit ce qui est livré, avec la version, et ce qui reste. Mieux encore : découper en cartes livrables seules.
 
-**Coûts.** Une dépense (dessins, voix, services) est montrée avant, avec un petit test d'abord. Aucune dépense sans accord de Glums, même au-dessus de la limite.
+**Doublons.** Claude ne supprime pas une carte, même en double : il écrit dans son texte « couvert par TEC-12 » et laisse Glums la supprimer. Une carte supprimée par Glums n'est pas recréée ; si le besoin revient, c'est une nouvelle carte avec un nouvel ID.
 
-**Travail en parallèle.** Une branche par carte. Une carte dont le code est prêt porte « Code prêt » et attend la version suivante. On regroupe les cartes prêtes en une version plutôt que d'en publier plusieurs d'affilée.
+**Exception P0.** Un bug qui empêche d'utiliser l'application (écran bloqué, partie impossible, progression perdue) est corrigé et publié tout de suite, avant tout le reste et sans attendre le tri ni le regroupement des versions, à condition que le correctif ne coûte rien. S'il faut dépenser, demander d'abord. Il a quand même sa carte, dont le texte dit « exception P0 », la cause et la version du correctif. Rien d'autre ne passe par cette exception.
+
+**Coûts.** Une dépense (dessins, voix, services) est montrée avant, avec un petit test d'abord, et le reste n'est lancé qu'après l'accord de Glums sur ce test. Aucune dépense sans accord de Glums, même au-dessus de la limite.
+
+**Cadre du moment.** Glums peut fixer un cadre provisoire (par exemple « seulement le contenu d'une classe »). Une carte hors cadre reste à sa place mais n'est pas prise, même au-dessus de la limite ; on passe à la suivante et on lui dit lesquelles on saute. Le cadre est noté dans la mémoire du projet, avec sa date.
+
+**Travail en parallèle.** Plusieurs cartes peuvent avancer en même temps, toujours prises du haut vers le bas. Une branche par carte. Une carte dont le code est prêt porte « Code prêt » et attend la version suivante. On regroupe les cartes prêtes en une version plutôt que d'en publier plusieurs d'affilée. S'il y a plusieurs fils, un seul publie les versions ; les autres livrent leur branche.
 
 ## La carte
 
@@ -78,6 +84,8 @@ Quand Glums change le fonctionnement du backlog dans un projet, trois cas :
 - **Contenu** (une carte, son texte, son étape) : la page du projet seulement.
 - **Réglage du projet** (couleurs, catégories, libellés de P1) : le bloc `config` ou les cartes de ce projet seulement.
 - **Méthode** (une règle, un champ, une fonction ou l'aspect de la page) : ici, donc pour tous les projets. C'est le cas par défaut.
+
+Une demande sur le tableau ou la méthode a aussi sa carte, comme toute demande. Glums a demandé que la méthode suive tout de suite : on la change dans la foulée et la carte est livrée dans le même mouvement.
 
 Pour un changement de méthode :
 
