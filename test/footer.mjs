@@ -60,6 +60,25 @@ await q.click('.au-more'); await q.waitForTimeout(100);
 assert.ok(await q.locator('.au-box .au-lnk').isVisible(), 'the link shows when the footer is open');
 await q.click('.au-lnk'); await q.waitForTimeout(100);
 assert.equal(new URL(q.url()).hash, '#admin', 'the link goes to its page'); assert.equal(await q.locator('.au-box').isVisible(), false, 'and the footer folds');
+// an app's adult check (APP_ADULT_GATE): the gear and Disconnect wait for it; none by default (above)
+await q.evaluate(() => { window._gate = []; window.APP_ADULT_GATE = go => window._gate.push(go); });
+assert.equal(await q.locator('.au-box').isVisible(), false);
+await q.click('.au-more'); await q.waitForTimeout(100);
+assert.equal(await q.locator('.au-box').isVisible(), false, 'the gear waits for the adult check');
+assert.equal(await q.evaluate(() => window._gate.length), 1, 'the adult check is asked');
+await q.evaluate(() => window._gate.shift()()); await q.waitForTimeout(100);
+assert.ok(await q.locator('.au-box').isVisible(), 'the footer opens once the check is passed');
+await q.click('.au-more'); await q.waitForTimeout(100);
+assert.equal(await q.locator('.au-box').isVisible(), false, 'folding needs no check');
+assert.equal(await q.evaluate(() => window._gate.length), 0);
+await q.click('#settings #app-sync [data-as=disc]'); await q.waitForTimeout(100);
+assert.match(await q.locator('.au-line').innerText(), /Synchronisé/, 'Disconnect waits for the adult check');
+assert.equal(await q.evaluate(() => window._gate.length), 1);
+await q.evaluate(() => { window._gate = []; }); // check abandoned: nothing happens
+await q.click('#settings #app-sync [data-as=now]'); await q.waitForTimeout(300);
+assert.equal(await q.evaluate(() => window._gate.length), 0, 'Sync now needs no check');
+await q.click('#settings #app-sync [data-as=disc]'); await q.evaluate(() => window._gate.shift()()); await q.waitForTimeout(300);
+assert.equal(await q.evaluate(() => window.appSync.status().connected), false, 'Disconnect goes through once passed');
 // a page in Mandarin (lang zh-…) gets the footer and the sync section in Simplified Chinese
 const z = await ctx.newPage(); z.on('pageerror', e => errs.push(String(e)));
 await z.route('**/app4/', r => r.fulfill({ contentType: 'text/html', body: readFileSync(join(site, 'app4/index.html'), 'utf8').replace('lang="fr"', 'lang="zh-Hans"') }));
