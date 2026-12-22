@@ -39,7 +39,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 | `id` | Trois lettres de catégorie et un numéro : `TEC-04`. Jamais réutilisé, même après une suppression |
 | `c` | Catégorie, propre au projet |
 | `n` | Titre court, ce que Glums lit pour trier : 3 à 8 mots, 70 caractères au plus, le besoin vu par lui (« Première défaite accompagnée »), sans ID, sans détail technique ni prix |
-| `t` | Le détail, replié sous le titre : le besoin en clair, compréhensible seul. Puis les choix de Glums avec leur date, les dépendances par ID, et le résultat une fois livré. Court : ce qui sert à décider, pas le journal du travail |
+| `t` | Le texte court, affiché en entier sous le titre, sans bouton à toucher (Glums ne veut rien à déplier) : le besoin en clair, compréhensible seul. Puis les choix de Glums avec leur date, les dépendances par ID, et le résultat une fois livré. Une à trois phrases : ce qui sert à décider, pas le journal du travail. Une carte sans titre montre le début de son texte ; le texte entier reste dans les données pour les fils qui développent |
 | `o` | Origine : `Bug signalé` (par Glums), `Ta demande`, `Bug connu` (vu par Claude), `Idée de Claude`. Rien si aucune ne convient |
 | `e` | Effort : `S` une petite version, `M` quelques versions, `L` un gros chantier |
 | `r` | Avis de Claude : `P1`, `P2`, `P3`. Les libellés sont propres au projet |
