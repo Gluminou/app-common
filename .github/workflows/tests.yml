@@ -20,6 +20,9 @@ jobs:
           node -e "JSON.parse(require('fs').readFileSync('files.json','utf8'))"
       - name: Merge rules of sync.js
         run: node test/merge.test.mjs
+      # The backlog board shared by every project: template, upgrade without losing a card, card format.
+      - name: Backlog template
+        run: node test/backlog.test.mjs
       - name: Install the browser
         run: |
           npm install --no-save 'playwright@^1'

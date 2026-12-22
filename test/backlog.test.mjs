@@ -1,0 +1,35 @@
+// Gabarit de backlog : une page fabriquée se relit à l'identique, une ancienne page se met à niveau sans perdre de carte,
+// les cartes mal formées sont refusées, et la version est au journal.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { fabriquer, lire, maj, verifier, VERSION } from '../backlog/page.mjs';
+
+const cartes = [
+  { id: 'TEC-01', c: 'Technique', t: 'Un texte avec </script>, « guillemets », $& et @@TITRE@@', o: 'Ta demande', e: 'S', r: 'P1', k: 0 },
+  { id: 'TEC-02', c: 'Technique', t: 'Livrée', e: 'M', r: 'P2', k: 1, d: '1.2.0', w: '2026-12-22T04:28Z' },
+];
+const page = fabriquer({ titre: 'Backlog « Essai » & Cie', couleurs: '--bg:#fff;--card:#fff;--ink:#000;--mute:#555;--line:#ccc;--plum:#123456;--sun:#fc0' }, cartes);
+assert.deepEqual(lire(page).cartes, cartes);
+assert.equal(lire(page).version, VERSION);
+assert.equal(lire(page).config.titre, 'Backlog « Essai » & Cie');
+assert.equal((page.match(/<\/script>/g) || []).length, 3, 'une carte ne peut pas fermer un script');
+
+// refaire la mise à niveau ne change plus rien
+assert.equal(maj(page).page, page);
+
+// une page d'avant la référence : pas de bloc config, réglages dans le code
+const vieille = `<title>Backlog Vieux</title>\n<meta name="claude:search" content="Une description">\n<link href="https://fonts.googleapis.com/css2?family=Archivo&display=swap" rel="stylesheet">\n<style>\n:root{color-scheme:light dark;--plum:#C23B1E;--sun:#2E6B52}\nbody{margin:0;font:16px/1.5 Archivo,system-ui,sans-serif}\nh1{font:800 clamp(30px,5vw,46px)/1.05 Archivo,system-ui,sans-serif}\n:root[data-theme=dark] .n{color:#E8613F}\n</style>\n<script type="application/json" id="data">${JSON.stringify(cartes).replace(/</g, '\\u003c')}</script>\n<script>const RL={P1:'P1 tout de suite',P2:'P2 bientôt',P3:'P3 plus tard'};</script>`;
+const m = maj(vieille), n = lire(m.page);
+assert.equal(m.de, null);
+assert.deepEqual(n.cartes, cartes);
+assert.equal(n.config.titre, 'Backlog Vieux');
+assert.equal(n.config.titres, 'Archivo');
+assert.equal(n.config.couleurs, '--plum:#C23B1E;--sun:#2E6B52;--nd:#E8613F');
+assert.equal(n.config.reco.P1, 'P1 tout de suite');
+
+assert.equal(verifier(cartes).erreurs.length, 0);
+for (const faux of [{ ...cartes[0], id: 'x' }, { ...cartes[0], r: 'P0' }, { ...cartes[0], k: 9 }, { ...cartes[0], d: '1.0' }, { ...cartes[1], w: 'hier' }]) assert.ok(verifier([faux]).erreurs.length, JSON.stringify(faux));
+assert.ok(verifier([cartes[0], cartes[0]]).erreurs.length, 'ID en double');
+
+assert.ok(fs.readFileSync(new URL('../backlog/JOURNAL.md', import.meta.url), 'utf8').includes(`| ${VERSION} |`), 'version absente du journal');
+console.log('backlog : ok, version ' + VERSION);

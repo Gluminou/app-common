@@ -37,10 +37,15 @@ Every app has:
 2. Draw its icons: `python3 tools/icons.py <app> <repo folder>` after adding a drawing to `icons.py`.
 3. Glums creates `Gluminou/<app>-data` (private) and ticks it on the keys of the people who should open the app.
 
+## Backlog
+
+`backlog/` is the reference for the backlog boards of every project (one private artifact « Backlog <project> » each): `METHODE.md` (the rules), `page.html` (the board), `page.mjs` (creates, upgrades and checks a board), `VERSION` and `JOURNAL.md`. A change to how the backlog works is made here, whichever project it comes from, and each board catches up with `node backlog/page.mjs maj`. Cards never go in this public repo.
+
 ## Tests
 
 ```
 node test/merge.test.mjs     # merge rules of sync.js
+node test/backlog.test.mjs   # the backlog template and its upgrade
 node test/e2e.mjs            # two simulated devices against a fake GitHub (needs Playwright)
 node test/lock.mjs           # the key screen, content arriving, revoked key, disconnect
 node test/footer.mjs         # the folded footer: one line, the gear opens sync and updates
