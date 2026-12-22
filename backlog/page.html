@@ -123,6 +123,8 @@ let order=[...ITEMS.map(x=>x.id),LIM],view='mine',db=null,docRef=null,remRef=nul
 let sel=new Set(),selMode=false,seenRef=null,newIds=new Set();
 const short=t=>t.length>160?t.slice(0,157)+'…':t;
 const inbox=()=>{const s=new Set(order);return ITEMS.filter(x=>!s.has(x.id)&&!removed.has(x.id)).map(x=>x.id)};
+// the one count of cards to sort: a card in progress (s) is in the kanban, not in « À trier », even if it was never placed
+const toSort=()=>inbox().filter(i=>!BY[i].s);
 const F={c:new Set(),r:new Set(),e:new Set(),o:new Set(),kk:new Set()};
 function chips(el,key,vals,lab){el.innerHTML=vals.map(v=>`<button class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="false">${esc(lab?lab(v):v)}</button>`).join('')}
 chips($('fc'),'c',CATS);chips($('fr'),'r',RECO,v=>RL[v]);chips($('fe'),'e',EFF);chips($('fo'),'o',ORIG);chips($('fk'),'kk',COST.filter(v=>v!=='?'||ITEMS.some(x=>x.kk==='?')),v=>KL[v]);
@@ -137,7 +139,7 @@ const i0=(a,b,K,f)=>a===LIM||b===LIM?0:kpos(K,BY[a][f])-kpos(K,BY[b][f]);
 const shown=()=>sorted(order.filter(i=>i===LIM?view==='mine':!removed.has(i)&&!BY[i].s&&pass(BY[i])));
 const ranks=()=>{let n=0;return Object.fromEntries(order.filter(i=>i!==LIM).map(i=>[i,++n]))};
 const below=i=>{const l=order.indexOf(LIM);return l>=0&&order.indexOf(i)>l};
-const shownIn=()=>sorted(inbox().filter(i=>!BY[i].s&&pass(BY[i])));
+const shownIn=()=>sorted(toSort().filter(i=>pass(BY[i])));
 const filtered=()=>Object.values(F).some(s=>s.size)||$('q').value.trim();
 function card(i,k,len,rank,inb){const x=BY[i],mine=view==='mine';
  if(i===LIM)return `<li data-id="${LIM}" class="lim"><button class="h" aria-label="Déplacer la limite de développement">⠿</button><div class="n">🛑</div><div><p class="t">Limite de développement : rien en dessous n'est développé.</p></div><div class="ud"><button data-m="-1" aria-label="Monter la limite" ${k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre la limite" ${k<len-1?'':'disabled'}>▼</button></div></li>`;
@@ -148,7 +150,7 @@ function card(i,k,len,rank,inb){const x=BY[i],mine=view==='mine';
 function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine';
  $('list').innerHTML=ids.map((i,k)=>card(i,k,ids.length,rank[i],false)).join('');
  $('inbox').innerHTML=inb.map((i,k)=>card(i,k,inb.length,0,true)).join('');
- const nIn=inbox().filter(i=>!BY[i].s).length;$('inboxw').hidden=!nIn;
+ const nIn=toSort().length;$('inboxw').hidden=!nIn;
  $('inh').textContent=`À trier (${nIn})`;
  const WIP=ITEMS.filter(x=>x.s&&!removed.has(x.id)),rk=ranks(),REC=[];$('wipw').hidden=!WIP.length;$('wiph').textContent=`En cours de développement (${WIP.length})`;
  $('kb').innerHTML=KCOLS.map(([n,col,f])=>{const L=n==='Livré récemment'?REC:WIP.filter(x=>kcol(x.s)===n);
@@ -162,20 +164,24 @@ function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine
  $('keep').hidden=mine;
  const na=Object.values(F).reduce((a,x)=>a+x.size,0),qv=$('q').value.trim();$('nf').textContent=na?`${na} actif${na>1?'s':''}`:'';
  $('fon').hidden=!na&&!qv;$('fsum').textContent=`${ids.filter(i=>i!==LIM).length+inb.length} carte${ids.length+inb.length>1?'s':''} affichée${ids.length+inb.length>1?'s':''}`+(na?` · ${na} filtre${na>1?'s':''}`:'')+(qv?` · recherche « ${qv} »`:'');
- stats();
+ stats();if(idle)rest();
  const R=ITEMS.filter(x=>removed.has(x.id));$('gone').hidden=!R.length;
  $('gone').innerHTML=`<summary>Supprimés (${R.length})</summary><ul>`+R.map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(x.t)} <button class="act alt sm" data-back="${esc(x.id)}">Remettre</button></li>`).join('')+'</ul>';
  $('done').innerHTML=`<summary>Livré (${DONE.length})</summary><ul>`+[...DONE].sort((a,b)=>wk(b).localeCompare(wk(a))||ALL.indexOf(b)-ALL.indexOf(a)).map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(x.t)} <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span>${x.w?` <span class="tg">livré le ${esc(fmtW(x.w))}</span>`:''}${newIds.has(x.id)?' <span class="tg nw">Nouveau</span>':''}</li>`).join('')+'</ul>';
  const lp=order.indexOf(LIM),nR=order.length-(lp<0?0:1);
  $('note').textContent=`${ids.filter(i=>i!==LIM).length} sur ${nR} éléments rangés · ${lp<0?nR:lp} au-dessus de la limite de développement`+(mine?(filtered()?' · filtres actifs : déplacer une carte la range parmi celles affichées':''):' · vue triée, le numéro reste celui de ton ordre. Reviens à « Mon ordre » pour déplacer les cartes.');
 }
-function status(t){$('st').textContent=t}
+function status(t){idle=false;$('st').textContent=t}
+// the badge under the title at rest: redone at every render, so that it always says the same as the « À trier » box
+// (the order and the deleted cards arrive one after the other)
+let idle=false,placed=false;
+function rest(){const n=toSort().length;status(placed?(n?`${n} élément${n>1?'s':''} à trier`:'Ordre enregistré'):'Pas encore d\'ordre : range les cartes');idle=true}
 // backlog statistics above the filters (Glums 22/12): counts, cost still to spend (range from the cost levels)
 const KR={'0':[0,0],'1':[0,1],'2':[1,5],'3':[5,8],'4':[8,15],'5':[15,25],'6':[25,null]};
 function costR(L){let lo=0,hi=0,open=false,n=0;L.forEach(x=>{const r=KR[x.kk];if(!r){n++;return}lo+=r[0];r[1]==null?open=true:hi+=r[1]});
  const f=v=>Math.round(v).toLocaleString('fr-FR');return (open?`plus de ${f(lo)} $`:lo===hi?`${f(lo)} $`:`${f(lo)} à ${f(hi)} $`)+(n?` (${n} à estimer)`:'')}
 function stats(){const act=ITEMS.filter(x=>!removed.has(x.id)),lp=order.indexOf(LIM),above=new Set(lp<0?order:order.slice(0,lp)),up=act.filter(x=>above.has(x.id)),
- wip=act.filter(x=>x.s),nIn=inbox().filter(i=>!BY[i].s).length,d24=new Date(Date.now()-864e5).toISOString().slice(0,16),rec=DONE.filter(x=>x.w&&x.w>=d24).length,bugs=act.filter(x=>/^Bug/.test(x.o||'')).length,
+ wip=act.filter(x=>x.s),nIn=toSort().length,d24=new Date(Date.now()-864e5).toISOString().slice(0,16),rec=DONE.filter(x=>x.w&&x.w>=d24).length,bugs=act.filter(x=>/^Bug/.test(x.o||'')).length,
  cats=CATS.map(c=>[c,act.filter(x=>x.c===c).length]).filter(c=>c[1]);
  const T=(n,l,cl='')=>`<div class="stt ${cl}"><b>${n}</b><span>${l}</span></div>`;
  $('stats').innerHTML=T(act.length,'cartes à faire')+T(up.length,'au-dessus de la limite','lim')+T(wip.length,'en cours')+T(nIn,'à trier')+T(DONE.length,`livrées${rec?`, dont ${rec} en 24 h`:''}`)+T(bugs,'bugs ouverts')
@@ -269,7 +275,7 @@ const tm=setTimeout(()=>{if(!loaded)status('Connexion lente : l\'ordre affiché 
  remRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;if(s.exists&&Array.isArray(s.data().ids)){removed=new Set(s.data().ids);if(!drag)render()}},()=>{});
  docRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;loaded=true;clearTimeout(tm);
   if(drag)return;if(s.exists&&Array.isArray(s.data().ids)){const ok=new Set(ITEMS.map(x=>x.id));order=s.data().ids.filter(i=>ok.has(i)||i===LIM);if(!order.includes(LIM))order.push(LIM)}
-  render();const n=inbox().length;status(s.exists?(n?`${n} élément${n>1?'s':''} à trier`:'Ordre enregistré'):'Pas encore d\'ordre : range les cartes')},
+  placed=s.exists;render();rest()},
   err=>{clearTimeout(tm);status('Lecture impossible : '+(err&&err.message||'erreur'))});
 })();
 }

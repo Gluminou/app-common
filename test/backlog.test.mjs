@@ -31,5 +31,8 @@ assert.equal(verifier(cartes).erreurs.length, 0);
 for (const faux of [{ ...cartes[0], id: 'x' }, { ...cartes[0], r: 'P0' }, { ...cartes[0], k: 9 }, { ...cartes[0], d: '1.0' }, { ...cartes[1], w: 'hier' }]) assert.ok(verifier([faux]).erreurs.length, JSON.stringify(faux));
 assert.ok(verifier([cartes[0], cartes[0]]).erreurs.length, 'ID en double');
 
+// un seul compte « à trier » (1.0.1) : toute la page passe par toSort(), qui écarte les cartes en cours
+assert.equal((page.match(/inbox\(\)\.(filter|length)/g) || []).length, 1, 'compter les cartes à trier avec toSort()');
+
 assert.ok(fs.readFileSync(new URL('../backlog/JOURNAL.md', import.meta.url), 'utf8').includes(`| ${VERSION} |`), 'version absente du journal');
 console.log('backlog : ok, version ' + VERSION);
