@@ -38,7 +38,8 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 | --- | --- |
 | `id` | Trois lettres de catégorie et un numéro : `TEC-04`. Jamais réutilisé, même après une suppression |
 | `c` | Catégorie, propre au projet |
-| `t` | Le besoin en clair, compréhensible seul. Puis les choix de Glums avec leur date, les dépendances par ID, et le résultat une fois livré |
+| `n` | Titre court, ce que Glums lit pour trier : 3 à 8 mots, 70 caractères au plus, le besoin vu par lui (« Première défaite accompagnée »), sans ID, sans détail technique ni prix |
+| `t` | Le détail, replié sous le titre : le besoin en clair, compréhensible seul. Puis les choix de Glums avec leur date, les dépendances par ID, et le résultat une fois livré. Court : ce qui sert à décider, pas le journal du travail |
 | `o` | Origine : `Bug signalé` (par Glums), `Ta demande`, `Bug connu` (vu par Claude), `Idée de Claude`. Rien si aucune ne convient |
 | `e` | Effort : `S` une petite version, `M` quelques versions, `L` un gros chantier |
 | `r` | Avis de Claude : `P1`, `P2`, `P3`. Les libellés sont propres au projet |
@@ -49,7 +50,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 
 Étapes du kanban, déduites de `s` : Conception, Développement, Dessins et voix, Vérification, Attend ton accord, Prêt attend une version.
 
-Un sujet trop gros se découpe en plusieurs cartes livrables seules. Pas de tiret cadratin, et le pinyin suit chaque caractère chinois.
+Chaque nouvelle carte a son titre `n` (demande de Glums du 22/12 : des cartes trop longues se trient mal). Une carte qui se complète garde un titre juste. Un sujet trop gros se découpe en plusieurs cartes livrables seules. Pas de tiret cadratin, et le pinyin suit chaque caractère chinois.
 
 ## La page
 

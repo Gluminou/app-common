@@ -57,6 +57,7 @@ export function verifier(cartes) {
     if (!/^[A-Z]{3}-\d{2,}$/.test(x.id || '')) e('ID attendu sous la forme ABC-01');
     if (vus.has(x.id)) e('ID en double'); vus.add(x.id);
     if (!x.t) e('texte manquant');
+    if (x.n != null && (typeof x.n !== 'string' || !x.n.trim() || x.n.length > 70)) e('titre (n) de 1 à 70 caractères');
     if (!x.c) e('catégorie manquante');
     if (!['P1', 'P2', 'P3'].includes(x.r)) e('recommandation P1, P2 ou P3');
     if (!['S', 'M', 'L'].includes(x.e)) e('effort S, M ou L');
@@ -67,6 +68,7 @@ export function verifier(cartes) {
     if (x.d && !x.w) e('livrée sans date (w)');
     if (x.w && !x.d) e('date de livraison sans version (d)');
     if (!x.d && x.k == null) a('coût à estimer');
+    if (!x.d && !x.n) a('titre court (n) à écrire');
     if (x.s && !x.d && !x.f) a('en cours sans lien vers son fil (f)');
     if (x.d && x.s) a('livrée mais encore marquée « ' + x.s + ' » : retirer s');
     if (/\u2014/.test(x.t || '')) a('tiret cadratin dans le texte');

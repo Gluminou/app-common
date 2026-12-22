@@ -39,7 +39,7 @@ li.drag{border-color:var(--plum);box-shadow:0 8px 24px rgba(40,20,70,.25);positi
 .n{font:600 18px/40px @@TITRES@@,system-ui,sans-serif;text-align:center;color:var(--plum)}
 :root[data-theme=dark] .n{color:var(--nd)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .n{color:var(--nd)}}
-.t{margin:2px 0 4px;font-size:14px;line-height:1.4}
+.t{margin:2px 0 4px;font-size:14px;line-height:1.4}.ti{font-weight:600}.dt summary{font-size:12px;color:var(--mute);min-height:30px;display:inline-flex;align-items:center}.dt p{margin:2px 0 4px;font-size:13px;line-height:1.45;color:var(--mute)}
 .id{font-weight:600;margin-right:6px}
 .tags{display:flex;flex-wrap:wrap;gap:5px;font-size:12px}
 .tg{border-radius:8px;padding:1px 8px;background:var(--bg);border:1px solid var(--line)}
@@ -122,6 +122,8 @@ const LIM='LIMITE';// development limit bar, kept inside order: nothing below it
 let order=[...ITEMS.map(x=>x.id),LIM],view='mine',db=null,docRef=null,remRef=null,saveT=null,loaded=false,removed=new Set(),lastDel=null;
 let sel=new Set(),selMode=false,seenRef=null,newIds=new Set();
 const short=t=>t.length>160?t.slice(0,157)+'…':t;
+// n = short title (Glums 22/12: cards too wordy to sort); t = the detail, folded under the title
+const tl=x=>x.n||short(x.t),more=x=>x.n||x.t.length>160?x.t:'';
 const inbox=()=>{const s=new Set(order);return ITEMS.filter(x=>!s.has(x.id)&&!removed.has(x.id)).map(x=>x.id)};
 // the one count of cards to sort: a card in progress (s) is in the kanban, not in « À trier », even if it was never placed
 const toSort=()=>inbox().filter(i=>!BY[i].s);
@@ -130,7 +132,7 @@ function chips(el,key,vals,lab){el.innerHTML=vals.map(v=>`<button class="chip" d
 chips($('fc'),'c',CATS);chips($('fr'),'r',RECO,v=>RL[v]);chips($('fe'),'e',EFF);chips($('fo'),'o',ORIG);chips($('fk'),'kk',COST.filter(v=>v!=='?'||ITEMS.some(x=>x.kk==='?')),v=>KL[v]);
 function pass(x){const q=$('q').value.trim().toLowerCase();
  for(const k of['c','r','e','o','kk'])if(F[k].size&&!F[k].has(x[k]))return false;
- return !q||(x.id+' '+x.t+' '+x.c).toLowerCase().includes(q)}
+ return !q||(x.id+' '+(x.n||'')+' '+x.t+' '+x.c).toLowerCase().includes(q)}
 const VK={r:'r',e:'e',c:'c',o:'o',k:'kk'};
 function sorted(ids){if(view==='mine')return ids;const K={r:RECO,e:EFF,c:CATS,o:ORIG,k:COST}[view],f=VK[view],pos=Object.fromEntries(ids.map((i,n)=>[i,n]));
  return [...ids].sort((a,b)=>i0(a,b,K,f)||pos[a]-pos[b])}
@@ -146,7 +148,7 @@ function card(i,k,len,rank,inb){const x=BY[i],mine=view==='mine';
  const ud=inb?`<button data-m="top" aria-label="Placer ${esc(i)} en haut de mon ordre">⤒</button><button data-m="bottom" aria-label="Placer ${esc(i)} en bas de mon ordre">⤓</button>`
   :`<button data-m="-1" aria-label="Monter" ${mine&&k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre" ${mine&&k<len-1?'':'disabled'}>▼</button>`;
  const del=`<button class="del" data-del="1" aria-label="Supprimer ${esc(i)}" title="Supprimer">✕</button>`;
- return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${sel.has(i)?' sel':''}"${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${mine?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div><p class="t"><span class="id">${esc(i)}</span>${esc(x.t)}</p><div class="tags">${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span><span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}</div></div><div class="ud">${ud}${del}</div></li>`}
+ return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${sel.has(i)?' sel':''}"${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${mine?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div><p class="t"><span class="id">${esc(i)}</span><span class="ti">${esc(tl(x))}</span></p><div class="tags">${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span><span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}</div>${more(x)?`<details class="dt"><summary>Détail</summary><p>${esc(x.t)}</p></details>`:''}</div><div class="ud">${ud}${del}</div></li>`}
 function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine';
  $('list').innerHTML=ids.map((i,k)=>card(i,k,ids.length,rank[i],false)).join('');
  $('inbox').innerHTML=inb.map((i,k)=>card(i,k,inb.length,0,true)).join('');
@@ -154,11 +156,11 @@ function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine
  $('inh').textContent=`À trier (${nIn})`;
  const WIP=ITEMS.filter(x=>x.s&&!removed.has(x.id)),rk=ranks(),REC=[];$('wipw').hidden=!WIP.length;$('wiph').textContent=`En cours de développement (${WIP.length})`;
  $('kb').innerHTML=KCOLS.map(([n,col,f])=>{const L=n==='Livré récemment'?REC:WIP.filter(x=>kcol(x.s)===n);
-  return `<div class="kc" style="--kc:${col}"><h3>${n}<span>${L.length}</span></h3>`+(L.length?`<ul>${L.map(x=>{const b=`<span class="id">${esc(x.id)}</span>${rk[x.id]?`<b>n° ${rk[x.id]}</b> `:''}${esc(kshort(x.t))}${x.d?` <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span>`:x.s&&!/^en cours$/i.test(x.s)&&x.s!==kcol(x.s)&&!f?` <span class="tg nw">${esc(x.s)}</span>`:''}`;
+  return `<div class="kc" style="--kc:${col}"><h3>${n}<span>${L.length}</span></h3>`+(L.length?`<ul>${L.map(x=>{const b=`<span class="id">${esc(x.id)}</span>${rk[x.id]?`<b>n° ${rk[x.id]}</b> `:''}${esc(x.n||kshort(x.t))}${x.d?` <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span>`:x.s&&!/^en cours$/i.test(x.s)&&x.s!==kcol(x.s)&&!f?` <span class="tg nw">${esc(x.s)}</span>`:''}`;
    // f = link to the thread working on the card (Glums 22/12): only then is the card a link
    return fil(x)?`<li class="kd lk"><a href="${esc(x.f)}" target="_blank" rel="noopener" aria-label="${esc(x.id)} : ouvrir le fil qui y travaille">${b}<span class="go">Ouvrir le fil ↗</span></a></li>`:`<li class="kd">${b}</li>`}).join('')}</ul>`:'<p class="ke">Rien pour l\'instant</p>')+'</div>'}).join('');
  const NW=DONE.filter(x=>newIds.has(x.id)).sort((a,b)=>wk(b).localeCompare(wk(a)));$('news').hidden=!NW.length;
- $('news').innerHTML=NW.length?`<h2>🎉 Terminé depuis ta dernière visite (${NW.length})</h2><ul>${NW.map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(short(x.t))} <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span></li>`).join('')}</ul><button class="act sm" id="seen" style="margin:0 0 8px">Vu, merci</button>`:'';
+ $('news').innerHTML=NW.length?`<h2>🎉 Terminé depuis ta dernière visite (${NW.length})</h2><ul>${NW.map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(tl(x))} <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span></li>`).join('')}</ul><button class="act sm" id="seen" style="margin:0 0 8px">Vu, merci</button>`:'';
  document.body.classList.toggle('selm',selMode);$('selbar').hidden=!selMode;$('msel').setAttribute('aria-pressed',selMode);$('msel').textContent=selMode?'Fin de la sélection':'Sélectionner plusieurs';
  $('seln').textContent=sel.size?`${sel.size} carte${sel.size>1?'s':''} sélectionnée${sel.size>1?'s':''}`:'Touche les cartes à déplacer';
  document.querySelectorAll('#selbar [data-g]:not([data-g=none])').forEach(b=>b.disabled=!sel.size);
@@ -168,8 +170,8 @@ function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine
  $('fon').hidden=!na&&!qv;$('fsum').textContent=`${ids.filter(i=>i!==LIM).length+inb.length} carte${ids.length+inb.length>1?'s':''} affichée${ids.length+inb.length>1?'s':''}`+(na?` · ${na} filtre${na>1?'s':''}`:'')+(qv?` · recherche « ${qv} »`:'');
  stats();if(idle)rest();
  const R=ITEMS.filter(x=>removed.has(x.id));$('gone').hidden=!R.length;
- $('gone').innerHTML=`<summary>Supprimés (${R.length})</summary><ul>`+R.map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(x.t)} <button class="act alt sm" data-back="${esc(x.id)}">Remettre</button></li>`).join('')+'</ul>';
- $('done').innerHTML=`<summary>Livré (${DONE.length})</summary><ul>`+[...DONE].sort((a,b)=>wk(b).localeCompare(wk(a))||ALL.indexOf(b)-ALL.indexOf(a)).map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(x.t)} <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span>${x.w?` <span class="tg">livré le ${esc(fmtW(x.w))}</span>`:''}${newIds.has(x.id)?' <span class="tg nw">Nouveau</span>':''}</li>`).join('')+'</ul>';
+ $('gone').innerHTML=`<summary>Supprimés (${R.length})</summary><ul>`+R.map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(tl(x))} <button class="act alt sm" data-back="${esc(x.id)}">Remettre</button></li>`).join('')+'</ul>';
+ $('done').innerHTML=`<summary>Livré (${DONE.length})</summary><ul>`+[...DONE].sort((a,b)=>wk(b).localeCompare(wk(a))||ALL.indexOf(b)-ALL.indexOf(a)).map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(tl(x))} <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span>${x.w?` <span class="tg">livré le ${esc(fmtW(x.w))}</span>`:''}${newIds.has(x.id)?' <span class="tg nw">Nouveau</span>':''}</li>`).join('')+'</ul>';
  const lp=order.indexOf(LIM),nR=order.length-(lp<0?0:1);
  $('note').textContent=`${ids.filter(i=>i!==LIM).length} sur ${nR} éléments rangés · ${lp<0?nR:lp} au-dessus de la limite de développement`+(mine?(filtered()?' · filtres actifs : déplacer une carte la range parmi celles affichées':''):' · vue triée, le numéro reste celui de ton ordre. Reviens à « Mon ordre » pour déplacer les cartes.');
 }
@@ -229,7 +231,7 @@ function setNews(w){if(!w){markSeen();return}newIds=new Set(DONE.filter(x=>x.w&&
 $('selbar').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;b.dataset.g==='none'?setSelMode(false):b.dataset.g==='del'?delMany(selOrdered()):moveSel(b.dataset.g)});
 $('msel').addEventListener('click',()=>setSelMode(!selMode));
 document.querySelector('main').addEventListener('click',e=>{if(e.target.id==='seen')return markSeen();
- if(selMode&&!e.target.closest('button')){const li=e.target.closest('#list li[data-id],#inbox li[data-id]');if(li&&li.dataset.id!==LIM){const i=li.dataset.id;sel.has(i)?sel.delete(i):sel.add(i);render()}return}
+ if(selMode&&!e.target.closest('button,summary')){const li=e.target.closest('#list li[data-id],#inbox li[data-id]');if(li&&li.dataset.id!==LIM){const i=li.dataset.id;sel.has(i)?sel.delete(i):sel.add(i);render()}return}
  const d=e.target.closest('button[data-del]'),bk=e.target.closest('button[data-back]');
  if(d)return delItem(d.closest('li').dataset.id);if(bk)return backItem(bk.dataset.back,null);
  const b=e.target.closest('button[data-m]');if(!b)return;const li=b.closest('li'),id=li.dataset.id;
@@ -264,10 +266,10 @@ $('keep').addEventListener('click',()=>{const K={r:RECO,e:EFF,c:CATS,o:ORIG,k:CO
  const lp=order.indexOf(LIM);order=order.filter(i=>i!==LIM).sort((a,b)=>i0(a,b,K,f)||pos[a]-pos[b]);if(lp>=0)order.splice(lp,0,LIM);
  view='mine';document.querySelectorAll('.sortb').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s==='mine'));render();save()});
 $('cp').addEventListener('click',async()=>{const rank=ranks();
- const txt=shown().map(i=>i===LIM?'----- Limite de développement : rien en dessous -----':`${rank[i]}. ${i} ${BY[i].t} (${BY[i].r}, effort ${BY[i].e}, coût ${KL[BY[i].kk]})`).concat(shownIn().map(i=>`À trier : ${i} ${BY[i].t}`)).join('\n');
+ const txt=shown().map(i=>i===LIM?'----- Limite de développement : rien en dessous -----':`${rank[i]}. ${i} ${tl(BY[i])} (${BY[i].r}, effort ${BY[i].e}, coût ${KL[BY[i].kk]})`).concat(shownIn().map(i=>`À trier : ${i} ${tl(BY[i])}`)).join('\n');
  try{await navigator.clipboard.writeText(txt);status('Liste copiée')}catch(e){status('Copie refusée par le navigateur')}});
 addEventListener('claude:export',e=>{const rank=ranks();
- e.detail.setRows('#list',shownIn().map(i=>[i,'à trier']).concat(shown().filter(i=>i!==LIM).map(i=>[i,String(rank[i])+(below(i)?' (sous la limite)':'')])).map(([i,r])=>({Ordre:r,ID:i,'Élément':BY[i].t,'Catégorie':BY[i].c,Origine:BY[i].o||'',Effort:BY[i].e,'Coût':KL[BY[i].kk],Reco:BY[i].r})))});
+ e.detail.setRows('#list',shownIn().map(i=>[i,'à trier']).concat(shown().filter(i=>i!==LIM).map(i=>[i,String(rank[i])+(below(i)?' (sous la limite)':'')])).map(([i,r])=>({Ordre:r,ID:i,'Élément':tl(BY[i]),'Détail':BY[i].t,'Catégorie':BY[i].c,Origine:BY[i].o||'',Effort:BY[i].e,'Coût':KL[BY[i].kk],Reco:BY[i].r})))});
 if(innerWidth>700)$('flt').open=true;
 render();
 const tm=setTimeout(()=>{if(!loaded)status('Connexion lente : l\'ordre affiché n\'est peut-être pas le dernier')},10000);
