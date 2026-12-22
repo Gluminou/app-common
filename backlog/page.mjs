@@ -63,9 +63,11 @@ export function verifier(cartes) {
     if (x.o != null && !ORIGINES.includes(x.o)) e('origine inconnue : ' + x.o);
     if (x.k != null && x.k !== '' && !(Number.isInteger(+x.k) && +x.k >= 0 && +x.k <= 6)) e('coût de 0 à 6');
     if (x.w && !/^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(x.w)) e('date de livraison en UTC : AAAA-MM-JJTHH:MMZ');
+    if (x.f != null && !/^https:\/\/claude\.ai\/[^\s"'<>]+$/.test(x.f)) e('lien du fil (f) attendu sous la forme https://claude.ai/…');
     if (x.d && !x.w) e('livrée sans date (w)');
     if (x.w && !x.d) e('date de livraison sans version (d)');
     if (!x.d && x.k == null) a('coût à estimer');
+    if (x.s && !x.d && !x.f) a('en cours sans lien vers son fil (f)');
     if (x.d && x.s) a('livrée mais encore marquée « ' + x.s + ' » : retirer s');
     if (/\u2014/.test(x.t || '')) a('tiret cadratin dans le texte');
   }

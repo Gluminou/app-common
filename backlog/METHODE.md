@@ -16,7 +16,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 2. **Tri.** Une nouvelle carte arrive dans « À trier ». Elle y reste tant que Glums ne l'a pas placée. Une carte non triée n'est pas développée.
 3. **Limite de développement.** La barre rouge. Rien en dessous n'est développé ni publié, même si le code est déjà prêt : il attend que la carte remonte.
 4. **Choix du travail suivant.** Relire l'ordre enregistré juste avant de choisir, jamais de mémoire. Prendre la carte la plus haute au-dessus de la limite qui n'est ni en cours ni bloquée. Si elle est bloquée, dire par quoi et passer à la suivante.
-5. **En cours.** Mettre l'étape dans `s` dès le début du travail. La carte quitte la liste, passe dans le kanban et garde sa place dans l'ordre. `s` vaut aussi réservation : une carte qui porte `s` appartient au fil qui l'a posée, un autre fil ne la prend pas.
+5. **En cours.** Mettre l'étape dans `s` dès le début du travail. La carte quitte la liste, passe dans le kanban et garde sa place dans l'ordre. `s` vaut aussi réservation : une carte qui porte `s` appartient au fil qui l'a posée, un autre fil ne la prend pas. Le fil met en même temps son lien dans `f`, pour que Glums l'ouvre d'un toucher.
 6. **Livraison.** Mettre la version dans `d`, la date UTC dans `w`, retirer `s`. La carte passe dans « Terminé depuis ta dernière visite » et dans « Livré ».
 7. **Compte rendu.** Citer les ID des cartes livrées dans la note de version et dans la réponse à Glums. La page ne prévient personne quand elle est fermée : c'est ce message qui l'avertit.
 
@@ -44,6 +44,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 | `r` | Avis de Claude : `P1`, `P2`, `P3`. Les libellés sont propres au projet |
 | `k` | Coût en argent : `0` gratuit, `1` moins de 1 $, `2` 1 à 5 $, `3` 5 à 8 $, `4` 8 à 15 $, `5` 15 à 25 $, `6` plus de 25 $ |
 | `s` | Étape, seulement pendant le travail |
+| `f` | Lien du fil qui travaille sur la carte : l'adresse de sa session, `https://claude.ai/code/session_…`. Dans le kanban, toucher la carte ouvre ce fil ; sans `f`, la carte n'est pas un lien |
 | `d`, `w` | Version ou nature de la livraison, et date UTC `2026-12-22T04:28Z` |
 
 Étapes du kanban, déduites de `s` : Conception, Développement, Dessins et voix, Vérification, Attend ton accord, Prêt attend une version.

@@ -28,7 +28,8 @@ assert.equal(n.config.couleurs, '--plum:#C23B1E;--sun:#2E6B52;--nd:#E8613F');
 assert.equal(n.config.reco.P1, 'P1 tout de suite');
 
 assert.equal(verifier(cartes).erreurs.length, 0);
-for (const faux of [{ ...cartes[0], id: 'x' }, { ...cartes[0], r: 'P0' }, { ...cartes[0], k: 9 }, { ...cartes[0], d: '1.0' }, { ...cartes[1], w: 'hier' }]) assert.ok(verifier([faux]).erreurs.length, JSON.stringify(faux));
+for (const faux of [{ ...cartes[0], id: 'x' }, { ...cartes[0], r: 'P0' }, { ...cartes[0], k: 9 }, { ...cartes[0], d: '1.0' }, { ...cartes[1], w: 'hier' }, { ...cartes[0], f: 'javascript:alert(1)' }]) assert.ok(verifier([faux]).erreurs.length, JSON.stringify(faux));
+assert.equal(verifier([{ ...cartes[0], s: 'Développement', f: 'https://claude.ai/code/session_01ABC' }]).erreurs.length, 0);
 assert.ok(verifier([cartes[0], cartes[0]]).erreurs.length, 'ID en double');
 
 // un seul compte « à trier » (1.0.1) : toute la page passe par toSort(), qui écarte les cartes en cours
