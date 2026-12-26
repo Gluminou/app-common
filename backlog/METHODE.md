@@ -57,6 +57,7 @@ Chaque nouvelle carte a son titre `n` (demande de Glums du 22/12 : des cartes tr
 
 Un Epic est un grand but du projet (« Premier lancement », « Vendre le CP ») sous lequel les cartes se rangent (demande de Glums du 26/12). La liste est un réglage du projet : le tableau `epics` du bloc `config`, chaque Epic avec `id` (minuscules, chiffres, tirets), `n` (son nom, 40 caractères au plus), `col` (sa couleur, facultatif) et `t` (son but en une phrase, facultatif), dans l'ordre où ils s'affichent.
 
+- Une nouvelle carte est rattachée à son Epic dès sa création, jamais après coup (règle de Glums du 26/12) : `verifier` refuse une carte ouverte sans `ep` quand le projet a des Epic.
 - Claude choisit l'Epic de chaque carte qu'il crée et le complète quand le sujet change ; Glums peut demander d'en créer, d'en renommer ou de déplacer une carte. Une carte n'a qu'un Epic. La catégorie `c` reste : elle dit le métier (contenu, art, technique), l'Epic dit le but.
 - L'Epic ne change pas l'ordre. La vue « Par Epic » montre un titre par Epic (son but, le nombre de cartes, combien au-dessus de la limite, le coût), puis ses cartes dans l'ordre de Glums avec leur numéro de rang. Les flèches y déplacent une carte parmi celles de son Epic seulement ; glisser une carte et la limite se fait dans « Mon ordre ».
 - Chaque Epic a sa couleur (champ `col` facultatif, sinon une palette dans l'ordre de la liste) : bande à gauche de chaque carte, étiquette colorée en tête des étiquettes, y compris sur les cartes à trier, qui n'ont plus d'étiquette « Nouveau ».

@@ -82,7 +82,8 @@ export function verifier(cartes, config = {}) {
     if (x.s && !x.d && !x.f) a('en cours sans lien vers son fil (f)');
     if (x.d && x.s) a('livrée mais encore marquée « ' + x.s + ' » : retirer s');
     if (x.ep != null && !eids.has(x.ep)) e('Epic inconnu : ' + x.ep);
-    if (eids.size && !x.d && x.ep == null) a('Epic à choisir (ep)');
+    // 1.5.2 (Glums 26/12) : une nouvelle carte est rattachée à son Epic dès sa création
+    if (eids.size && !x.d && x.ep == null) e('Epic obligatoire (ep) dès la création de la carte');
     if (/\u2014/.test(x.t || '')) a('tiret cadratin dans le texte');
   }
   return { erreurs, avis };
