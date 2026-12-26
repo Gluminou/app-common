@@ -88,7 +88,10 @@ Glums doit trouver en un endroit tout ce qui attend sa réponse (demande du 26/1
 
 Glums répond sans quitter le backlog : « Je valide », ou « Je ne valide pas » avec un texte pour dire pourquoi ; pour une carte avec `qo`, un bouton par option et un mot facultatif. Sa réponse s'enregistre dans `state/answers` (`a` : `{ID: {r, c, at, q, sent}}`, `r` = `oui`, `non` ou le libellé choisi, `q` = la question à laquelle il a répondu) et peut s'annuler d'un bouton tant que la carte est là.
 
-- La page prévient Claude par un commentaire envoyé à Claude sur l'artefact (capacité `comments`), qui réveille un fil abonné à l'artefact. Ce fil lit `state/answers` et transmet la réponse au fil de la carte (`f`), en citant la question et la réponse.
+- La page prévient Claude par un commentaire envoyé à Claude sur l'artefact (capacité `comments`). Ce commentaire réveille tous les fils abonnés à l'artefact, et tout fil qui publie ou modifie la page s'y abonne de lui-même, à chaque modification (premier essai, 26/12 : une trentaine de fils réveillés à la fois). Donc :
+  - un seul fil reste abonné : celui qui tient le backlog, nommé dans `config.gardien`. Il lit `state/answers` et transmet chaque réponse au fil de la carte (`f`), en citant la question et la réponse ;
+  - tout autre fil appelle `unwatch` sur l'artefact du backlog juste après chacune de ses modifications de la page (publication, `edit_version`, images) ;
+  - un fil réveillé par un tel commentaire alors qu'il n'est pas le gardien ne fait rien, appelle `unwatch` et termine (le commentaire le lui rappelle).
 - Si l'envoi échoue (pas de session, accord refusé), la réponse reste dans `state/answers` : chaque fil relit ce document à chaque réveil, avant de travailler une carte qui a `q`.
 - Le fil de la carte applique la réponse, retire `q` (et `qo`, `qn`) dans la même modification que la suite, et ferme sa carte de décision si elle était ouverte dans le fil (avec l'option choisie). Une réponse donnée d'abord sur la carte de décision retire de même `q` de la page.
 - Une réponse dont la question a changé depuis (`q` différent) ne vaut plus : la carte revient à répondre.

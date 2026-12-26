@@ -62,6 +62,7 @@ export function verifier(cartes, config = {}) {
     if (ep && ep.col != null && !/^#[0-9a-fA-F]{3,8}$/.test(ep.col)) erreurs.push(`config : couleur (col) de l'Epic ${ep.id} attendue en #rrggbb`);
     if (!ep || typeof ep.n !== 'string' || !ep.n.trim() || ep.n.length > 40) erreurs.push(`config : nom (n) de l'Epic ${ep && ep.id} de 1 à 40 caractères`);
   }
+  if (config && config.gardien != null && (typeof config.gardien !== 'string' || !config.gardien.trim() || config.gardien.length > 80)) erreurs.push('config : gardien (nom du fil qui tient le backlog) de 1 à 80 caractères');
   for (const x of cartes) {
     const e = t => erreurs.push(`${x.id || '(sans ID)'} : ${t}`), a = t => avis.push(`${x.id} : ${t}`);
     if (!/^[A-Z]{3}-\d{2,}$/.test(x.id || '')) e('ID attendu sous la forme ABC-01');

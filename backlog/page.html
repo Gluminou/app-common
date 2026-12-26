@@ -276,17 +276,20 @@ function vaForm(x){const a=ansOf(x),money=+x.k>0?'<p class="vk">Si ta réponse f
  if(qoOk(x))return `<div class="vb">${x.qo.map((o,j)=>`<button class="act vopt" data-vans="${esc(x.id)}" data-j="${j}">${esc(o)}</button>`).join('')}</div><input class="vc" data-vc="${esc(x.id)}" maxlength="500" placeholder="Un mot à ajouter (facultatif)" aria-label="Un mot à ajouter à ta réponse">${money}`;
  if(vaNo===x.id)return `<div class="vb"><textarea class="vc" data-vc="${esc(x.id)}" maxlength="500" rows="2" placeholder="Ce qui ne va pas, ce que tu voudrais à la place" aria-label="Pourquoi tu ne valides pas"></textarea></div><div class="vb"><button class="act vno" data-vans="${esc(x.id)}" data-r="non">Envoyer « Je ne valide pas »</button><button class="act sm" data-vcancel>Annuler</button></div>`;
  return `<div class="vb"><button class="act vyes" data-vans="${esc(x.id)}" data-r="oui">✓ Je valide</button><button class="act vno" data-vnoopen="${esc(x.id)}">✕ Je ne valide pas</button></div>${money}`}
-async function vaTell(text){if(!cmts)return false;try{if(await cmts.canSendToClaude()!=='available')return false;
+// 1.9.1: every chat that edits the page is woken by these comments (~30 at the first try): only the keeper's thread
+// (config gardien) handles them; any other one does nothing and stops watching
+const vaWho=()=>`Seul le fil qui tient le backlog${typeof CFG.gardien==='string'&&CFG.gardien.trim()?' (« '+CFG.gardien.trim()+' »)':''} traite ce message. Tout autre fil réveillé par ce commentaire : ne fais rien, appelle unwatch sur cet artefact et termine.`;
+async function vaTell(text){text=text+' '+vaWho();if(!cmts)return false;try{if(await cmts.canSendToClaude()!=='available')return false;
   if(ansThread){try{await cmts.sendToClaude({threadId:ansThread,text});return true}catch(e){if(!e||!['not_found','reply_limit'].includes(e.code))throw e}}
   const el=$('valw'),r=await cmts.sendToClaude({anchor:await cmts.anchorFor(el),text});ansThread=r.threadId;return true}catch(e){return false}}
 async function vaSave(){if(!ansRef)return false;try{await ansRef.set({a:answers,t:ansThread,at:new Date().toISOString()});return true}catch(e){status('Réponse pas enregistrée : '+(e&&e.message||'erreur'));return false}}
 async function vaAnswer(id,r,c){const x=BY[id];if(!x||!valOk(x))return;vaNo=null;
- answers[id]={r,c:c||'',at:new Date().toISOString(),q:x.q};render();if(!await vaSave()){delete answers[id];render();return}
+ answers={...answers,[id]:{r,c:c||'',at:new Date().toISOString(),q:x.q}};render();if(!await vaSave()){answers={...answers};delete answers[id];render();return}
  status('Réponse enregistrée…');
  const sent=await vaTell(`Réponse de Glums dans le backlog, carte ${id} (${tl(x)}). Question : ${x.q} Réponse : ${ansLabel(answers[id])}${c?'. Son mot : '+c:''}. Transmets-la au fil de la carte${x.f?' ('+x.f+')':''}.`);
- if(answers[id]){answers[id].sent=sent;await vaSave()}render();
+ if(answers[id]&&sent){answers={...answers,[id]:{...answers[id],sent:true}};await vaSave()}render();
  status(sent?`Réponse sur ${id} enregistrée, Claude est prévenu`:`Réponse sur ${id} enregistrée : le fil la lira à son prochain passage`)}
-async function vaUndo(id){const a=answers[id];if(!a)return;delete answers[id];render();if(!await vaSave()){answers[id]=a;render();return}
+async function vaUndo(id){const a=answers[id];if(!a)return;answers={...answers};delete answers[id];render();if(!await vaSave()){answers={...answers,[id]:a};render();return}
  const sent=a.sent?await vaTell(`Glums annule sa réponse sur la carte ${id} (« ${ansLabel(a)} ») : la question reste ouverte.`):false;status(`Réponse sur ${id} annulée${sent?', Claude est prévenu':''}`)}
 $('valw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.vnoopen){vaNo=b.dataset.vnoopen;render();const t=document.querySelector(`textarea[data-vc="${CSS.escape(vaNo)}"]`);t&&t.focus();return}
@@ -390,7 +393,7 @@ const tm=setTimeout(()=>{if(!loaded)status('Connexion lente : l\'ordre affiché 
 (async()=>{try{db=await window.claude?.use?.('db')}catch(e){db=null}
  if(!db){clearTimeout(tm);status('Ordre gardé sur cette page seulement (pas de connexion)');let w=null;try{w=localStorage.getItem('bk.seen')}catch(e){}setNews(w);return}
  docRef=db.doc('state/order');remRef=db.doc('state/removed');seenRef=db.doc('state/seen');ansRef=db.doc('state/answers');let seen1=true;
- ansRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;const d=s.exists?s.data():{};answers=d&&typeof d.a==='object'&&d.a?d.a:{};ansThread=d&&d.t||null;if(!drag)render()},()=>{});
+ ansRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;const d=s.exists?s.data():{};answers=d&&typeof d.a==='object'&&d.a?JSON.parse(JSON.stringify(d.a)):{};ansThread=d&&d.t||null;if(!drag)render()},()=>{});
  try{window.claude?.use?.('comments').then(c=>{cmts=c||null},()=>{})}catch(e){}
  seenRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;if(!seen1)return;seen1=false;setNews(s.exists?s.data().w:null)},()=>{});
  remRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;if(s.exists&&Array.isArray(s.data().ids)){removed=new Set(s.data().ids);if(!drag)render()}},()=>{});
