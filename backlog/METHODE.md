@@ -76,7 +76,7 @@ Une carte absente de `order` et de `removed`, sans `d`, est « à trier ». Si `
 
 **Changer des cartes.** Lire la version en ligne, modifier seulement les lignes concernées avec cette version comme base. Si la version a changé entre-temps, un autre fil a écrit : relire et recommencer, ne jamais écraser. Puis `verifier`.
 
-**Affichage.** « Détaillé » (titre, texte et étiquettes) ou « Une ligne » (rang, ID, titre et Epic sur une ligne, boutons à droite) ; le choix est gardé sur l'appareil.
+**Affichage.** « Détaillé » (titre, texte et étiquettes) ou « Une ligne » (rang, ID, titre et Epic sur une ligne, boutons à droite) ; le choix est gardé sur l'appareil. En « Une ligne », le détail d'une carte (titre entier, texte, étiquettes) s'affiche dans un encart sous elle : en passant la souris dessus, ou d'un toucher sur iPad et téléphone (un autre toucher le ferme).
 
 ## Les commandes
 

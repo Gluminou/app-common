@@ -93,9 +93,16 @@ li.eph{border-bottom-color:var(--epc,var(--plum));border-bottom-width:3px}li.eph
 body.cmp ol{gap:4px}body.cmp li:not(.lim):not(.eph):not(.dn){grid-template-columns:26px 30px minmax(0,1fr) auto;padding:3px 6px;align-items:center;border-radius:10px;gap:6px}
 body.cmp .h{width:26px;height:30px;font-size:17px}body.cmp .n{line-height:30px;font-size:13px}
 body.cmp .cb{display:flex;align-items:center;gap:8px;min-width:0}body.cmp .cb .t{flex:1 1 auto;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.cmp .tx{display:none}body.cmp .tags{flex:none;flex-wrap:nowrap}body.cmp .tags .tg:not(.ep):not(.bug){display:none}
+body.cmp .tx{display:none}body.cmp .cb .tags{flex:none;flex-wrap:nowrap}body.cmp .cb .tags .tg:not(.ep):not(.bug){display:none}
 body.cmp .ud{flex-direction:row;gap:4px}body.cmp .ud button{width:32px;height:28px}body.cmp li.inb .ud button{height:28px}
-@media(max-width:640px){body.cmp .tags .tg.ep,body.cmp li:not(.lim) .h,body.cmp .ud [data-del]{display:none}body.cmp li:not(.lim):not(.eph):not(.dn){grid-template-columns:26px minmax(0,1fr) auto;gap:4px}body.cmp .ud button{width:30px}}
+@media(max-width:640px){body.cmp .cb .tags .tg.ep,body.cmp li:not(.lim) .h,body.cmp .ud [data-del]{display:none}body.cmp li:not(.lim):not(.eph):not(.dn){grid-template-columns:26px minmax(0,1fr) auto;gap:4px}body.cmp .ud button{width:30px}}
+/* 1.5.1 (Glums 26/12): in « Une ligne », the card's detail shows in a panel under it: mouse over it, or a tap on iPad */
+.pk{display:none}body.cmp li{position:relative}
+body.cmp li.op>.pk{display:block}@media(hover:hover){body.cmp li:not(.drag):hover>.pk{display:block;animation:pkin .12s .3s both}}
+body.cmp .pk{position:absolute;left:64px;right:8px;top:calc(100% - 3px);z-index:8;background:var(--card);border:1.5px solid var(--plum);border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(40,20,70,.22);font-size:13px;line-height:1.45;pointer-events:none;white-space:normal}
+body.cmp .pk p{margin:0 0 5px}body.cmp .pk .t{font-size:14px}body.cmp .pk .tags{display:flex;flex-wrap:wrap;gap:4px}body.selm .pk{display:none!important}
+@keyframes pkin{from{opacity:0}to{opacity:1}}
+@media(max-width:640px){body.cmp .pk{left:8px}}
 /* « juste sous la limite »: the colour of the limit bar */
 .ud button.und{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -150,7 +157,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 // order = items she has placed (ranked); inbox = active items not placed yet
 const LIM='LIMITE';// development limit bar, kept inside order: nothing below it is developed
 let order=[...ITEMS.map(x=>x.id),LIM],view='mine',db=null,docRef=null,remRef=null,saveT=null,loaded=false,removed=new Set(),lastDel=null;
-let sel=new Set(),selMode=false,seenRef=null,newIds=new Set();
+let sel=new Set(),selMode=false,seenRef=null,newIds=new Set(),pkOpen=null;
 const short=t=>t.length>160?t.slice(0,157)+'…':t;
 // n = short title (Glums 22/12: cards too wordy to sort); t = short text shown under it, no button to tap (Glums 22/12 15:11)
 const tl=x=>x.n||short(x.t);
@@ -179,8 +186,8 @@ function card(i,k,len,rank,inb){const x=BY[i],mine=view==='mine'||view==='ep';
  const ud=inb?`<button data-m="top" aria-label="Placer ${esc(i)} en haut de mon ordre" title="En haut">⤒</button><button data-m="bottom" aria-label="Placer ${esc(i)} en bas de mon ordre" title="En bas">⤓</button><button data-m="under" aria-label="Placer ${esc(i)} juste sous la limite" title="Juste sous la limite" class="und">↓</button>`
   :`<button data-m="-1" aria-label="Monter" ${mine&&k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre" ${mine&&k<len-1?'':'disabled'}>▼</button>`;
  const del=`<button class="del" data-del="1" aria-label="Supprimer ${esc(i)}" title="Supprimer">✕</button>`;
- const hc=EPICS.length&&EPC[x.epk];
- return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${inb?' inb':''}${hc?' hasep':''}${sel.has(i)?' sel':''}"${hc?epst(x.epk):''}${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div class="cb"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}<div class="tags">${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${!EPICS.length&&inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span><span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}</div></div><div class="ud">${ud}${del}</div></li>`}
+ const hc=EPICS.length&&EPC[x.epk];let tg='';
+ return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${inb?' inb':''}${hc?' hasep':''}${sel.has(i)?' sel':''}${pkOpen===i?' op':''}"${hc?epst(x.epk):''}${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div class="cb"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}<div class="tags">${tg=`${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${!EPICS.length&&inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span><span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}`}</div></div><div class="ud">${ud}${del}</div><div class="pk"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p>${esc(x.t)}</p>`:''}<div class="tags">${tg}</div></div></li>`}
 function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine';
  $('list').innerHTML=view==='ep'?epGroups(ids,inb,rank):ids.map((i,k)=>card(i,k,ids.length,rank[i],false)).join('');
  $('inbox').innerHTML=view==='ep'?'':inb.map((i,k)=>card(i,k,inb.length,0,true)).join('');
@@ -272,6 +279,8 @@ function setNews(w){if(!w){markSeen();return}newIds=new Set(DONE.filter(x=>x.w&&
 $('selbar').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;b.dataset.g==='none'?setSelMode(false):b.dataset.g==='del'?delMany(selOrdered()):moveSel(b.dataset.g)});
 $('msel').addEventListener('click',()=>setSelMode(!selMode));
 document.querySelector('main').addEventListener('click',e=>{if(e.target.id==='seen')return markSeen();
+ if(!selMode&&document.body.classList.contains('cmp')&&!e.target.closest('button,summary')){const li=e.target.closest('#list li[data-id],#inbox li[data-id]');const i=li&&li.dataset.id!==LIM?li.dataset.id:null;
+  document.querySelectorAll('li.op').forEach(x=>x.classList.remove('op'));pkOpen=i&&pkOpen!==i?i:null;if(pkOpen)li.classList.add('op');if(i)return}
  if(selMode&&!e.target.closest('button,summary')){const li=e.target.closest('#list li[data-id],#inbox li[data-id]');if(li&&li.dataset.id!==LIM){const i=li.dataset.id;sel.has(i)?sel.delete(i):sel.add(i);render()}return}
  const d=e.target.closest('button[data-del]'),bk=e.target.closest('button[data-back]');
  if(d)return delItem(d.closest('li').dataset.id);if(bk)return backItem(bk.dataset.back,null);
