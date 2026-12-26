@@ -59,6 +59,7 @@ export function verifier(cartes, config = {}) {
     if (!ep || !/^[a-z0-9-]{1,30}$/.test(ep.id || '')) erreurs.push(`config : Epic sans identifiant valide (minuscules, chiffres, tirets) : ${JSON.stringify(ep)}`);
     else if (eids.has(ep.id)) erreurs.push('config : Epic en double : ' + ep.id);
     else eids.add(ep.id);
+    if (ep && ep.col != null && !/^#[0-9a-fA-F]{3,8}$/.test(ep.col)) erreurs.push(`config : couleur (col) de l'Epic ${ep.id} attendue en #rrggbb`);
     if (!ep || typeof ep.n !== 'string' || !ep.n.trim() || ep.n.length > 40) erreurs.push(`config : nom (n) de l'Epic ${ep && ep.id} de 1 à 40 caractères`);
   }
   for (const x of cartes) {

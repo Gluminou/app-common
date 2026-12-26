@@ -13,7 +13,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 ## Le cycle
 
 1. **Entrée.** Chaque bug, demande ou idée devient une carte tout de suite, même si elle est traitée dans la foulée, et d'où qu'elle vienne : conversation principale, fil de travail, remarque sur une capture. Avant de créer, chercher une carte qui couvre déjà le sujet et la compléter. Dire à Glums les ID créés ou complétés.
-2. **Tri.** Une nouvelle carte arrive dans « À trier ». Elle y reste tant que Glums ne l'a pas placée. Il la place en la glissant, ou d'un toucher en haut, juste sous la limite ou en bas. Une carte non triée n'est pas développée.
+2. **Tri.** Une nouvelle carte arrive dans « À trier ». Elle y reste tant que Glums ne l'a pas placée. Il la place en la glissant, ou d'un toucher en haut, en bas ou juste sous la limite. Une carte non triée n'est pas développée.
 3. **Limite de développement.** La barre rouge. Rien en dessous n'est développé ni publié, même si le code est déjà prêt : il attend que la carte remonte.
 4. **Choix du travail suivant.** Relire l'ordre enregistré juste avant de choisir, jamais de mémoire. Prendre la carte la plus haute au-dessus de la limite qui n'est ni en cours ni bloquée. Si elle est bloquée, dire par quoi et passer à la suivante.
 5. **En cours.** Mettre l'étape dans `s` dès le début du travail. La carte quitte la liste, passe dans le kanban et garde sa place dans l'ordre. `s` vaut aussi réservation : une carte qui porte `s` appartient au fil qui l'a posée, un autre fil ne la prend pas. Le fil met en même temps son lien dans `f`, pour que Glums l'ouvre d'un toucher.
@@ -55,10 +55,11 @@ Chaque nouvelle carte a son titre `n` (demande de Glums du 22/12 : des cartes tr
 
 ## Les Epic
 
-Un Epic est un grand but du projet (« Premier lancement », « Vendre le CP ») sous lequel les cartes se rangent (demande de Glums du 26/12). La liste est un réglage du projet : le tableau `epics` du bloc `config`, chaque Epic avec `id` (minuscules, chiffres, tirets), `n` (son nom, 40 caractères au plus) et `t` (son but en une phrase, facultatif), dans l'ordre où ils s'affichent.
+Un Epic est un grand but du projet (« Premier lancement », « Vendre le CP ») sous lequel les cartes se rangent (demande de Glums du 26/12). La liste est un réglage du projet : le tableau `epics` du bloc `config`, chaque Epic avec `id` (minuscules, chiffres, tirets), `n` (son nom, 40 caractères au plus), `col` (sa couleur, facultatif) et `t` (son but en une phrase, facultatif), dans l'ordre où ils s'affichent.
 
 - Claude choisit l'Epic de chaque carte qu'il crée et le complète quand le sujet change ; Glums peut demander d'en créer, d'en renommer ou de déplacer une carte. Une carte n'a qu'un Epic. La catégorie `c` reste : elle dit le métier (contenu, art, technique), l'Epic dit le but.
 - L'Epic ne change pas l'ordre. La vue « Par Epic » montre un titre par Epic (son but, le nombre de cartes, combien au-dessus de la limite, le coût), puis ses cartes dans l'ordre de Glums avec leur numéro de rang. Les flèches y déplacent une carte parmi celles de son Epic seulement ; glisser une carte et la limite se fait dans « Mon ordre ».
+- Chaque Epic a sa couleur (champ `col` facultatif, sinon une palette dans l'ordre de la liste) : bande à gauche de chaque carte, étiquette colorée en tête des étiquettes, y compris sur les cartes à trier, qui n'ont plus d'étiquette « Nouveau ».
 - Les cartes livrées gardent leur Epic si elles en ont un ; on ne revient pas en arrière sur les anciennes.
 
 ## La page
@@ -74,6 +75,8 @@ Les cartes sont dans la page (bloc `data`, une par ligne), les réglages du proj
 Une carte absente de `order` et de `removed`, sans `d`, est « à trier ». Si `state/order` n'existe pas encore, Glums n'a jamais rangé ce tableau : lui demander de le faire avant de développer.
 
 **Changer des cartes.** Lire la version en ligne, modifier seulement les lignes concernées avec cette version comme base. Si la version a changé entre-temps, un autre fil a écrit : relire et recommencer, ne jamais écraser. Puis `verifier`.
+
+**Affichage.** « Détaillé » (titre, texte et étiquettes) ou « Une ligne » (rang, ID, titre et Epic sur une ligne, boutons à droite) ; le choix est gardé sur l'appareil.
 
 ## Les commandes
 

@@ -25,7 +25,7 @@ button,select,input{font:inherit;font-size:15px;color:inherit}
 .bar .chip,.bar .lab{font-size:14px}
 .chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;min-height:38px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
-.sortb[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
+.sortb[aria-pressed=true],.affb[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--sunink)}
 input[type=search]{font-size:16px;border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:8px 12px;min-height:42px;flex:1 1 220px}
 .act{border:0;border-radius:12px;padding:8px 14px;min-height:42px;cursor:pointer;background:var(--plum);color:#fff;font-weight:600}
 .act.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
@@ -51,7 +51,7 @@ li.drag{border-color:var(--plum);box-shadow:0 8px 24px rgba(40,20,70,.25);positi
 .ud{display:flex;flex-direction:column;gap:4px}
 .ud button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;width:44px;height:34px;cursor:pointer}
 .ud button:disabled{opacity:.3;cursor:default}
-/* a card to sort has four buttons (⤒ 🛑↓ ⤓ ✕): lower ones so the card does not grow */
+/* a card to sort has four buttons (⤒ ⤓ ↓ ✕): lower ones so the card does not grow */
 li.inb .ud{gap:3px}li.inb .ud button{height:27px;font-size:12px}
 #empty{display:none;color:var(--mute);padding:20px 0}
 li.lim{background:#b3261e;border-color:#b3261e;color:#fff;align-items:center}li.lim .h,li.lim .n{color:#fff}li.lim .t{margin:0;font-weight:600}li.lim .ud button{background:#fff;color:#21182e}
@@ -85,6 +85,19 @@ button,select,input{font-size:13px}.bar .chip,.bar .lab,.chip{font-size:12.5px;p
 li.eph{display:block;background:none;border:0;border-bottom:2px solid var(--plum);border-radius:0;padding:14px 4px 4px;margin-top:6px}li.eph h3{font:600 18px/1.2 @@TITRES@@,system-ui,sans-serif;margin:0;color:var(--plum);display:flex;justify-content:space-between;gap:8px}:root[data-theme=dark] li.eph h3{color:var(--nd)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) li.eph h3{color:var(--nd)}}li.eph h3 span{color:var(--mute);font-size:13px;font-weight:400}li.eph p{margin:2px 0 0;font-size:12px;color:var(--mute)}
 .tg.ep{border-color:var(--plum);color:var(--plum);font-weight:600}:root[data-theme=dark] .tg.ep{color:var(--nd);border-color:var(--nd)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tg.ep{color:var(--nd);border-color:var(--nd)}}
 #vues[hidden],#fepw[hidden]{display:none}
+/* 1.5.0 (Glums 26/12): one colour per Epic, a stripe on the left of each card and a coloured label */
+li.hasep{border-left:6px solid var(--epc)}.tg.ep{background:color-mix(in srgb,var(--epc) 22%,var(--card));border-color:var(--epc);color:var(--ink)}
+li.eph{border-bottom-color:var(--epc,var(--plum));border-bottom-width:3px}li.eph h3 i{display:inline-block;width:12px;height:12px;border-radius:4px;background:var(--epc);margin-right:6px;vertical-align:-1px}
+.chip.epc{box-shadow:inset 5px 0 0 var(--epc);padding-left:14px}li.kd.hasep{border-left:5px solid var(--epc)}
+/* « Une ligne » display (1.5.0): title only, on one line; the detailed display is the default */
+body.cmp ol{gap:4px}body.cmp li:not(.lim):not(.eph):not(.dn){grid-template-columns:26px 30px minmax(0,1fr) auto;padding:3px 6px;align-items:center;border-radius:10px;gap:6px}
+body.cmp .h{width:26px;height:30px;font-size:17px}body.cmp .n{line-height:30px;font-size:13px}
+body.cmp .cb{display:flex;align-items:center;gap:8px;min-width:0}body.cmp .cb .t{flex:1 1 auto;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.cmp .tx{display:none}body.cmp .tags{flex:none;flex-wrap:nowrap}body.cmp .tags .tg:not(.ep):not(.bug){display:none}
+body.cmp .ud{flex-direction:row;gap:4px}body.cmp .ud button{width:32px;height:28px}body.cmp li.inb .ud button{height:28px}
+@media(max-width:640px){body.cmp .tags .tg.ep,body.cmp li:not(.lim) .h,body.cmp .ud [data-del]{display:none}body.cmp li:not(.lim):not(.eph):not(.dn){grid-template-columns:26px minmax(0,1fr) auto;gap:4px}body.cmp .ud button{width:30px}}
+/* « juste sous la limite »: the colour of the limit bar */
+.ud button.und{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="w"><h1>@@TITRE@@</h1>
@@ -93,6 +106,7 @@ li.eph{display:block;background:none;border:0;border-bottom:2px solid var(--plum
 <div class="bar"><div class="w">
 <section id="stats" aria-label="Statistiques du backlog"></section>
 <div class="row tools"><input type="search" id="q" placeholder="Chercher un mot ou un ID" aria-label="Chercher"><button class="act alt" id="msel" aria-pressed="false">Sélectionner plusieurs</button><button class="act alt" id="cp">Copier la liste</button></div>
+<div class="row sortrow" id="aff"><span class="lab">Affichage</span><div class="seg"><button class="chip affb" data-a="det" aria-pressed="true">Détaillé</button><button class="chip affb" data-a="cmp" aria-pressed="false">Une ligne</button></div></div>
 <div class="row sortrow" id="vues" hidden><span class="lab">Vue</span><div class="seg"><button class="chip sortb" data-s="mine" aria-pressed="true">Mon ordre</button><button class="chip sortb" data-s="ep" aria-pressed="false">Par Epic</button></div></div>
 <button class="act" id="keep" hidden></button>
 <details id="flt"><summary><span>Filtres</span> <span id="nf"></span></summary>
@@ -106,7 +120,7 @@ li.eph{display:block;background:none;border:0;border-bottom:2px solid var(--plum
 </div></details>
 <div class="row" id="fon" hidden><span id="fsum"></span><button class="act alt sm" id="clr">Effacer les filtres</button></div>
 </div></div>
-<main class="w"><section id="news" hidden></section><section id="wipw" hidden><h2 id="wiph">En cours</h2><div id="kb"></div></section><section id="inboxw" hidden><h2 id="inh">À trier</h2><p class="sub">Nouveaux bugs et demandes. Ils restent ici tant que tu ne les as pas placés : fais-les glisser dans ton ordre, ou touche ⤒ (en haut), 🛑↓ (juste sous la limite) ou ⤓ (en bas).</p><ol id="inbox"></ol></section><p id="note"></p><ol id="list"></ol><p id="empty">Aucun élément ne correspond aux filtres.</p><details id="gone" hidden></details><details id="done"></details></main><div id="selbar" hidden><span id="seln"></span><button class="act" data-g="top">⤒ En haut</button><button class="act" data-g="lim">🛑 Juste avant la limite</button><button class="act" data-g="under">🛑↓ Juste sous la limite</button><button class="act" data-g="bottom">⤓ En bas</button><button class="act alt sdel" data-g="del">✕ Supprimer</button><button class="act alt" data-g="none">Fin</button></div>
+<main class="w"><section id="news" hidden></section><section id="wipw" hidden><h2 id="wiph">En cours</h2><div id="kb"></div></section><section id="inboxw" hidden><h2 id="inh">À trier</h2><p class="sub">Nouveaux bugs et demandes. Ils restent ici tant que tu ne les as pas placés : fais-les glisser dans ton ordre, ou touche ⤒ (en haut), ⤓ (en bas) ou le ↓ rouge (juste sous la limite).</p><ol id="inbox"></ol></section><p id="note"></p><ol id="list"></ol><p id="empty">Aucun élément ne correspond aux filtres.</p><details id="gone" hidden></details><details id="done"></details></main><div id="selbar" hidden><span id="seln"></span><button class="act" data-g="top">⤒ En haut</button><button class="act" data-g="lim">🛑 Juste avant la limite</button><button class="act" data-g="under">↓ Juste sous la limite</button><button class="act" data-g="bottom">⤓ En bas</button><button class="act alt sdel" data-g="del">✕ Supprimer</button><button class="act alt" data-g="none">Fin</button></div>
 <script type="application/json" id="config">@@CONFIG@@</script>
 <script type="application/json" id="data">
 @@CARTES@@
@@ -118,6 +132,10 @@ const ALL=JSON.parse(document.getElementById('data').textContent),CFG=JSON.parse
 // Glums' order stays the one priority: the « Par Epic » view groups the cards, it never changes their rank.
 const EPICS=(Array.isArray(CFG.epics)?CFG.epics:[]).filter(e=>e&&e.id&&e.n),EPI=Object.fromEntries(EPICS.map(e=>[e.id,e])),EPL=[...EPICS.map(e=>e.id),'-'];
 const epn=v=>v==='-'?'Sans Epic':EPI[v].n;
+// one colour per Epic (Glums 26/12): config col if given, else this palette in the order of the list
+const EPAL=['#e8590c','#2f9e44','#1c7ed6','#ae3ec9','#f59f00','#0ca678','#d6336c','#4c6ef5','#74b816','#1098ad','#9c36b5','#a0522d'];
+const EPC=Object.fromEntries(EPICS.map((e,n)=>[e.id,/^#[0-9a-fA-F]{3,8}$/.test(e.col||'')?e.col:EPAL[n%EPAL.length]]));
+const epst=v=>EPC[v]?` style="--epc:${EPC[v]}"`:'';
 // « Point ouvert » is no longer an origin (Glums 22/12): those cards show no origin
 ALL.forEach(x=>{if(x.o==='Point ouvert')delete x.o;x.kk=x.k==null||x.k===''?'?':String(x.k);x.epk=x.ep&&EPI[x.ep]?x.ep:'-'});
 const ITEMS=ALL.filter(x=>!x.d),DONE=ALL.filter(x=>x.d);
@@ -141,7 +159,7 @@ const inbox=()=>{const s=new Set(order);return ITEMS.filter(x=>!s.has(x.id)&&!re
 const toSort=()=>inbox().filter(i=>!BY[i].s);
 const F={c:new Set(),r:new Set(),e:new Set(),o:new Set(),kk:new Set(),epk:new Set()};
 function chips(el,key,vals,lab){el.innerHTML=vals.map(v=>`<button class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="false">${esc(lab?lab(v):v)}</button>`).join('')}
-chips($('fc'),'c',CATS);chips($('fr'),'r',RECO,v=>RL[v]);chips($('fe'),'e',EFF);chips($('fo'),'o',ORIG);chips($('fep'),'epk',EPL.filter(v=>ITEMS.some(x=>x.epk===v)),epn);$('fepw').hidden=$('vues').hidden=!EPICS.length;
+chips($('fc'),'c',CATS);chips($('fr'),'r',RECO,v=>RL[v]);chips($('fe'),'e',EFF);chips($('fo'),'o',ORIG);chips($('fep'),'epk',EPL.filter(v=>ITEMS.some(x=>x.epk===v)),epn);$('fep').querySelectorAll('[data-v]').forEach(b=>{const c=EPC[b.dataset.v];if(c){b.classList.add('epc');b.style.setProperty('--epc',c)}});$('fepw').hidden=$('vues').hidden=!EPICS.length;
 chips($('fk'),'kk',COST.filter(v=>v!=='?'||ITEMS.some(x=>x.kk==='?')),v=>KL[v]);
 function pass(x){const q=$('q').value.trim().toLowerCase();
  for(const k of['c','r','e','o','kk','epk'])if(F[k].size&&!F[k].has(x[k]))return false;
@@ -158,10 +176,11 @@ const shownIn=()=>sorted(toSort().filter(i=>pass(BY[i])));
 const filtered=()=>Object.values(F).some(s=>s.size)||$('q').value.trim();
 function card(i,k,len,rank,inb){const x=BY[i],mine=view==='mine'||view==='ep';
  if(i===LIM)return `<li data-id="${LIM}" class="lim"><button class="h" aria-label="Déplacer la limite de développement">⠿</button><div class="n">🛑</div><div><p class="t">Limite de développement : rien en dessous n'est développé.</p></div><div class="ud"><button data-m="-1" aria-label="Monter la limite" ${k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre la limite" ${k<len-1?'':'disabled'}>▼</button></div></li>`;
- const ud=inb?`<button data-m="top" aria-label="Placer ${esc(i)} en haut de mon ordre" title="En haut">⤒</button><button data-m="under" aria-label="Placer ${esc(i)} juste sous la limite" title="Juste sous la limite">🛑↓</button><button data-m="bottom" aria-label="Placer ${esc(i)} en bas de mon ordre" title="En bas">⤓</button>`
+ const ud=inb?`<button data-m="top" aria-label="Placer ${esc(i)} en haut de mon ordre" title="En haut">⤒</button><button data-m="bottom" aria-label="Placer ${esc(i)} en bas de mon ordre" title="En bas">⤓</button><button data-m="under" aria-label="Placer ${esc(i)} juste sous la limite" title="Juste sous la limite" class="und">↓</button>`
   :`<button data-m="-1" aria-label="Monter" ${mine&&k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre" ${mine&&k<len-1?'':'disabled'}>▼</button>`;
  const del=`<button class="del" data-del="1" aria-label="Supprimer ${esc(i)}" title="Supprimer">✕</button>`;
- return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${inb?' inb':''}${sel.has(i)?' sel':''}"${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}<div class="tags">${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span>${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}<span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}</div></div><div class="ud">${ud}${del}</div></li>`}
+ const hc=EPICS.length&&EPC[x.epk];
+ return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${inb?' inb':''}${hc?' hasep':''}${sel.has(i)?' sel':''}"${hc?epst(x.epk):''}${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div class="cb"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}<div class="tags">${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${!EPICS.length&&inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span><span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}</div></div><div class="ud">${ud}${del}</div></li>`}
 function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine';
  $('list').innerHTML=view==='ep'?epGroups(ids,inb,rank):ids.map((i,k)=>card(i,k,ids.length,rank[i],false)).join('');
  $('inbox').innerHTML=view==='ep'?'':inb.map((i,k)=>card(i,k,inb.length,0,true)).join('');
@@ -172,7 +191,7 @@ function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine
  $('kb').innerHTML=KCOLS.map(([n,col,f])=>{const L=n==='Livré récemment'?REC:WIP.filter(x=>kcol(x.s)===n);
   return `<div class="kc" style="--kc:${col}"><h3>${n}<span>${L.length}</span></h3>`+(L.length?`<ul>${L.map(x=>{const b=`<span class="id">${esc(x.id)}</span>${rk[x.id]?`<b>n° ${rk[x.id]}</b> `:''}${esc(x.n||kshort(x.t))}${x.d?` <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span>`:x.s&&!/^en cours$/i.test(x.s)&&x.s!==kcol(x.s)&&!f?` <span class="tg nw">${esc(x.s)}</span>`:''}`;
    // f = link to the thread working on the card (Glums 22/12): only then is the card a link
-   return fil(x)?`<li class="kd lk"><a href="${esc(x.f)}" target="_blank" rel="noopener" aria-label="${esc(x.id)} : ouvrir le fil qui y travaille">${b}<span class="go">Ouvrir le fil ↗</span></a></li>`:`<li class="kd">${b}</li>`}).join('')}</ul>`:'<p class="ke">Rien pour l\'instant</p>')+'</div>'}).join('');
+   return fil(x)?`<li class="kd lk${EPICS.length&&EPC[x.epk]?' hasep':''}"${epst(x.epk)}><a href="${esc(x.f)}" target="_blank" rel="noopener" aria-label="${esc(x.id)} : ouvrir le fil qui y travaille">${b}<span class="go">Ouvrir le fil ↗</span></a></li>`:`<li class="kd${EPICS.length&&EPC[x.epk]?' hasep':''}"${epst(x.epk)}>${b}</li>`}).join('')}</ul>`:'<p class="ke">Rien pour l\'instant</p>')+'</div>'}).join('');
  const NW=DONE.filter(x=>newIds.has(x.id)).sort((a,b)=>wk(b).localeCompare(wk(a)));$('news').hidden=!NW.length;
  $('news').innerHTML=NW.length?`<h2>🎉 Terminé depuis ta dernière visite (${NW.length})</h2><ul>${NW.map(x=>`<li class="dn"><span class="id">${esc(x.id)}</span> ${esc(tl(x))} <span class="tg">${/^\d/.test(x.d)?'version ':''}${esc(x.d)}</span></li>`).join('')}</ul><button class="act sm" id="seen" style="margin:0 0 8px">Vu, merci</button>`:'';
  document.body.classList.toggle('selm',selMode);$('selbar').hidden=!selMode;$('msel').setAttribute('aria-pressed',selMode);$('msel').textContent=selMode?'Fin de la sélection':'Sélectionner plusieurs';
@@ -194,7 +213,7 @@ function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine
 function epGroups(ids,inb,rank){const act=ITEMS.filter(x=>!removed.has(x.id)),lp=order.indexOf(LIM),above=new Set(lp<0?order:order.slice(0,lp));
  return EPL.map(v=>{const g=ids.filter(i=>BY[i].epk===v),gi=inb.filter(i=>BY[i].epk===v),all=act.filter(x=>x.epk===v);if(!all.length||!g.length&&!gi.length&&filtered())return '';
   const up=all.filter(x=>above.has(x.id)).length,wip=all.filter(x=>x.s).length,e=EPI[v];
-  return `<li class="eph" data-ep="${esc(v)}"><h3>${esc(epn(v))}<span>${all.length} carte${all.length>1?'s':''}</span></h3><p>${e&&e.t?esc(e.t)+' · ':''}${up} au-dessus de la limite${wip?` · ${wip} en cours`:''} · coût ${esc(costR(all))}</p></li>`+g.map((i,k)=>card(i,k,g.length,rank[i],false)).join('')+gi.map((i,k)=>card(i,k,0,0,true)).join('')}).join('')}
+  return `<li class="eph" data-ep="${esc(v)}"${epst(v)}><h3><span style="color:inherit;font-size:inherit;font-weight:inherit">${EPC[v]?'<i></i>':''}${esc(epn(v))}</span><span>${all.length} carte${all.length>1?'s':''}</span></h3><p>${e&&e.t?esc(e.t)+' · ':''}${up} au-dessus de la limite${wip?` · ${wip} en cours`:''} · coût ${esc(costR(all))}</p></li>`+g.map((i,k)=>card(i,k,g.length,rank[i],false)).join('')+gi.map((i,k)=>card(i,k,0,0,true)).join('')}).join('')}
 function status(t){idle=false;$('st').textContent=t}
 // the badge under the title at rest: redone at every render, so that it always says the same as the « À trier » box
 // (the order and the deleted cards arrive one after the other)
@@ -279,7 +298,8 @@ function end(){if(!drag)return;cancelAnimationFrame(raf);raf=0;drag.li.classList
   save()}render()}
 document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
 document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.s){view=b.dataset.s;document.querySelectorAll('.sortb').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
+ if(b.dataset.a)setAff(b.dataset.a);
+ else if(b.dataset.s){view=b.dataset.s;document.querySelectorAll('.sortb').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}
  else if(b.dataset.k){const s=F[b.dataset.k],v=b.dataset.v;s.has(v)?s.delete(v):s.add(v);b.setAttribute('aria-pressed',s.has(v));render()}});
 $('q').addEventListener('input',render);
 $('undo').addEventListener('click',()=>{if(lastDel){lastDel.many?backMany(lastDel.many):backItem(lastDel.i,lastDel.p);lastDel=null}});
@@ -292,6 +312,9 @@ $('cp').addEventListener('click',async()=>{const rank=ranks();
  try{await navigator.clipboard.writeText(txt);status('Liste copiée')}catch(e){status('Copie refusée par le navigateur')}});
 addEventListener('claude:export',e=>{const rank=ranks();
  e.detail.setRows('#list',shownIn().map(i=>[i,'à trier']).concat(shown().filter(i=>i!==LIM).map(i=>[i,String(rank[i])+(below(i)?' (sous la limite)':'')])).map(([i,r])=>({Ordre:r,ID:i,'Élément':tl(BY[i]),'Détail':BY[i].t,'Catégorie':BY[i].c,...(EPICS.length?{Epic:epn(BY[i].epk)}:{}),Origine:BY[i].o||'',Effort:BY[i].e,'Coût':KL[BY[i].kk],Reco:BY[i].r})))});
+// « Détaillé » or « Une ligne » (1.5.0), remembered on this device
+function setAff(a){document.body.classList.toggle('cmp',a==='cmp');document.querySelectorAll('.affb').forEach(x=>x.setAttribute('aria-pressed',x.dataset.a===a));try{localStorage.setItem('bk.aff',a)}catch(e){}}
+try{if(localStorage.getItem('bk.aff')==='cmp')setAff('cmp')}catch(e){}
 if(innerWidth>700)$('flt').open=true;
 render();
 const tm=setTimeout(()=>{if(!loaded)status('Connexion lente : l\'ordre affiché n\'est peut-être pas le dernier')},10000);
