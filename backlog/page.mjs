@@ -80,6 +80,12 @@ export function verifier(cartes, config = {}) {
     // 1.7.0 : version visée par une carte en cours
     if (x.v != null && !(typeof x.v === 'string' && /^\d+(\.\d+){1,2}$/.test(x.v))) e('version visée (v) attendue sous la forme 4.156 ou 4.156.1');
     if (x.s && !x.d && x.v == null) a('en cours sans version visée (v) : la page affiche « Version à décider »');
+    // 1.8.0 : question qui attend la réponse de Glums (section « À valider »)
+    if (x.q != null && !(typeof x.q === 'string' && x.q.trim() && x.q.length <= 300 && !/\n/.test(x.q))) e('question (q) : une ou deux phrases, 300 caractères au plus, sans retour à la ligne');
+    if (x.qn != null && x.qn !== true) e('qn vaut true (question pas urgente) ou est absent');
+    if (x.qn && !x.q) e('qn sans question (q)');
+    if (x.d && x.q) a('livrée mais encore « À valider » : retirer q');
+    if (x.s && !x.d && !x.q && /accord|valid|attend/i.test(x.s)) a('attend un avis de Glums sans question (q) : elle n\'apparaît pas dans « À valider »');
     if (x.d && !x.w) e('livrée sans date (w)');
     if (x.w && !x.d) e('date de livraison sans version (d)');
     if (!x.d && x.k == null) a('coût à estimer');

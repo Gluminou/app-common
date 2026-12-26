@@ -42,6 +42,10 @@ assert.ok(verifier([{ ...cartes[0], ep: 'autre' }], EP).erreurs.length, 'Epic in
 assert.equal(verifier([{ ...cartes[0], im: ['img/JEU-1-1.webp'] }]).erreurs.length, 0);
 for (const im of [[], ['../x.webp'], ['img/a b.webp'], ['https://x.y/a.png'], 'img/a.webp']) assert.ok(verifier([{ ...cartes[0], im }]).erreurs.length, 'images : ' + JSON.stringify(im));
 
+assert.equal(verifier([{ ...cartes[0], q: 'Valides-tu la maquette ?', qn: true }]).erreurs.length, 0);
+for (const q of ['', 'a\nb', 'x'.repeat(301), 3]) assert.ok(verifier([{ ...cartes[0], q }]).erreurs.length, 'question : ' + JSON.stringify(q));
+assert.ok(verifier([{ ...cartes[0], qn: true }]).erreurs.length);
+assert.ok(verifier([{ ...cartes[0], s: 'Attend ta validation', f: 'https://claude.ai/code/session_x' }]).avis.some(a => /sans question/.test(a)));
 assert.equal(verifier([{ ...cartes[0], v: '4.156' }]).erreurs.length, 0);
 assert.equal(verifier([{ ...cartes[0], v: '4.156.1' }]).erreurs.length, 0);
 for (const v of ['v4.156', '4', 4.156, '4.156 ']) assert.ok(verifier([{ ...cartes[0], v }]).erreurs.length, 'version : ' + JSON.stringify(v));

@@ -47,6 +47,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 | `r` | Avis de Claude : `P1`, `P2`, `P3`. Les libellés sont propres au projet |
 | `k` | Coût en argent : `0` gratuit, `1` moins de 1 $, `2` 1 à 5 $, `3` 5 à 8 $, `4` 8 à 15 $, `5` 15 à 25 $, `6` plus de 25 $ |
 | `s` | Étape, seulement pendant le travail |
+| `q`, `qn` | Question qui attend la réponse de Glums, une ou deux phrases (« Valides-tu la maquette ? ») : la carte apparaît dans « À valider ». `qn: true` = pas urgent, en bas de la liste |
 | `v` | Version visée par une carte en cours (`4.156`, `4.156.1`) : le fil qui gère les sorties la pose quand la carte entre dans une version prévue, et la change si elle glisse. Sans `v`, la page affiche « Version à décider » : ne jamais en inventer une. Inutile une fois livrée (`d` dit la version réelle) |
 | `f` | Lien du fil qui travaille sur la carte : l'adresse de sa session, `https://claude.ai/code/session_…`. Dans le kanban, toucher la carte ouvre ce fil ; sans `f`, la carte n'est pas un lien |
 | `d`, `w` | Version ou nature de la livraison, et date UTC `2026-12-22T04:28Z` |
@@ -72,6 +73,15 @@ Glums doit voir ce qui change dans l'application (demande du 26/12). Toute carte
 - Le fichier : WebP, 1600 px de large au plus, qualité 80, 300 Ko au plus, nommé `img/<ID>-<n>.webp` (`img/JEU-118-1.webp`). Une planche partagée par plusieurs cartes garde un seul fichier, cité par chacune.
 - La publication : `publish_files` sur l'artefact du backlog en mode `patch`, avec le seul fichier image (les autres fichiers restent), puis le champ `im` de la carte par `edit_version`. Ne jamais republier `index.html` depuis une copie ancienne pour l'occasion.
 - La page montre des vignettes sous le texte (chargées seulement quand elles arrivent à l'écran) ; un toucher ou un clic ouvre l'image en grand, avec ‹ › s'il y en a plusieurs. En « Une ligne », l'étiquette 🖼 donne leur nombre et le détail de la carte les montre.
+
+## À valider
+
+Glums doit trouver en un endroit tout ce qui attend sa réponse (demande du 26/12). La section « À valider », en haut de la page, liste chaque carte ouverte qui a une question `q`, où qu'elle soit (à trier, au-dessus ou sous la limite, en cours ou non) : la question, les images, le rang et le lien « Répondre dans le fil ».
+
+- Un fil écrit `q` dès qu'il attend un avis, une validation ou un choix de Glums, et le retire dès la réponse, dans la même modification que la suite (nouvelle étape `s`, ou carte retirée). La question est posée en clair, comme sur une carte de décision.
+- Une carte avec `q` se range dans la colonne « Attend ton accord » du kanban.
+- `qn: true` pour une question qui peut attendre : elle reste visible, en bas de la liste.
+- Une question sans fil (`f`) ne peut pas recevoir de réponse : mettre `f` avec `q`.
 
 ## La page
 
