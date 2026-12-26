@@ -166,7 +166,8 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // order = items she has placed (ranked); inbox = active items not placed yet
 const LIM='LIMITE';// development limit bar, kept inside order: nothing below it is developed
-let order=[...ITEMS.map(x=>x.id),LIM],view='mine',db=null,docRef=null,remRef=null,saveT=null,loaded=false,removed=new Set(),lastDel=null;
+// 1.10.1 (Glums 26/12): a board never ranked (no state/order) starts with every card in « À trier », none ranked
+let order=[LIM],view='mine',db=null,docRef=null,remRef=null,saveT=null,loaded=false,removed=new Set(),lastDel=null;
 let sel=new Set(),selMode=false,seenRef=null,newIds=new Set(),pkOpen=null;
 // 1.9.0: answers given in the page to « À valider » (db state/answers {a:{ID:{r,c,at,q}},t}); cmts = comments, to wake Claude
 let ansRef=null,answers={},ansThread=null,cmts=null,vaNo=null,vaLast=null;
@@ -400,7 +401,7 @@ const tm=setTimeout(()=>{if(!loaded)status('Connexion lente : l\'ordre affiché 
  seenRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;if(!seen1)return;seen1=false;setNews(s.exists?s.data().w:null)},()=>{});
  remRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;if(s.exists&&Array.isArray(s.data().ids)){removed=new Set(s.data().ids);if(!drag)render()}},()=>{});
  docRef.onSnapshot(s=>{if(s.metadata&&s.metadata.fromCache&&!s.exists)return;loaded=true;clearTimeout(tm);
-  if(drag)return;if(s.exists&&Array.isArray(s.data().ids)){const ok=new Set(ITEMS.map(x=>x.id));order=s.data().ids.filter(i=>ok.has(i)||i===LIM);if(!order.includes(LIM))order.push(LIM)}
+  if(drag)return;if(s.exists&&Array.isArray(s.data().ids)){const ok=new Set(ITEMS.map(x=>x.id));order=s.data().ids.filter(i=>ok.has(i)||i===LIM);if(!order.includes(LIM))order.push(LIM)}else order=[LIM];
   placed=s.exists;render();rest()},
   err=>{clearTimeout(tm);status('Lecture impossible : '+(err&&err.message||'erreur'))});
 })();
