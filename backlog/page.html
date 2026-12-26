@@ -93,18 +93,24 @@ li.eph{border-bottom-color:var(--epc,var(--plum));border-bottom-width:3px}li.eph
 body.cmp ol{gap:4px}body.cmp li:not(.lim):not(.eph):not(.dn){grid-template-columns:26px 30px minmax(0,1fr) auto;padding:3px 6px;align-items:center;border-radius:10px;gap:6px}
 body.cmp .h{width:26px;height:30px;font-size:17px}body.cmp .n{line-height:30px;font-size:13px}
 body.cmp .cb{display:flex;align-items:center;gap:8px;min-width:0}body.cmp .cb .t{flex:1 1 auto;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.cmp .tx{display:none}body.cmp .cb .tags{flex:none;flex-wrap:nowrap}body.cmp .cb .tags .tg:not(.ep):not(.bug){display:none}
+body.cmp .tx{display:none}body.cmp .cb .tags{flex:none;flex-wrap:nowrap}body.cmp .cb .tags .tg:not(.ep):not(.bug):not(.imc){display:none}body.cmp .cb .ims{display:none}
 body.cmp .ud{flex-direction:row;gap:4px}body.cmp .ud button{width:32px;height:28px}body.cmp li.inb .ud button{height:28px}
 @media(max-width:640px){body.cmp .cb .tags .tg.ep,body.cmp li:not(.lim) .h,body.cmp .ud [data-del]{display:none}body.cmp li:not(.lim):not(.eph):not(.dn){grid-template-columns:26px minmax(0,1fr) auto;gap:4px}body.cmp .ud button{width:30px}}
 /* 1.5.1 (Glums 26/12): in « Une ligne », the card's detail shows in a panel under it: mouse over it, or a tap on iPad */
 .pk{display:none}body.cmp li{position:relative}
 body.cmp li.op>.pk{display:block}@media(hover:hover){body.cmp li:not(.drag):hover>.pk{display:block;animation:pkin .12s .3s both}}
-body.cmp .pk{position:absolute;left:64px;right:8px;top:calc(100% - 3px);z-index:8;background:var(--card);border:1.5px solid var(--plum);border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(40,20,70,.22);font-size:13px;line-height:1.45;pointer-events:none;white-space:normal}
+body.cmp .pk{position:absolute;left:64px;right:8px;top:calc(100% - 3px);z-index:8;background:var(--card);border:1.5px solid var(--plum);border-radius:12px;padding:8px 12px;box-shadow:0 8px 24px rgba(40,20,70,.22);font-size:13px;line-height:1.45;white-space:normal}
 body.cmp .pk p{margin:0 0 5px}body.cmp .pk .t{font-size:14px}body.cmp .pk .tags{display:flex;flex-wrap:wrap;gap:4px}body.selm .pk{display:none!important}
 @keyframes pkin{from{opacity:0}to{opacity:1}}
 /* 1.5.3: a card under the limit is faded (opacity), which would fade its panel and keep it under the next cards */
 body.cmp li.op{opacity:1;z-index:8}@media(hover:hover){body.cmp li:not(.drag):hover{opacity:1;z-index:8}}
 @media(max-width:640px){body.cmp .pk{left:8px}}
+/* 1.6.0: pictures of the change, thumbnails then a full-screen view */
+.ims{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.imb{padding:0;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);width:auto;height:auto;min-height:0;overflow:hidden;cursor:zoom-in;line-height:0}
+.imb img{height:72px;width:auto;max-width:200px;object-fit:cover;display:block}.imb:hover,.imb:focus-visible{border-color:var(--plum)}.tg.imc{font-weight:600}
+#lb{position:fixed;inset:0;z-index:30;background:rgba(10,6,20,.9);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:10px}#lb[hidden]{display:none}
+#lbi{max-width:96vw;max-height:84vh;object-fit:contain;border-radius:8px;background:#fff}#lbc{color:#fff;font-size:14px;margin:0;text-align:center}
+#lb button{position:absolute;background:rgba(255,255,255,.92);color:#21182e;border:0;border-radius:50%;width:48px;height:48px;font-size:24px;line-height:1;cursor:pointer}#lbx{top:12px;right:12px}#lbp{left:10px;top:50%}#lbn{right:10px;top:50%}#lb button[hidden]{display:none}
 /* « juste sous la limite »: the colour of the limit bar */
 .ud button.und{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -129,7 +135,7 @@ body.cmp li.op{opacity:1;z-index:8}@media(hover:hover){body.cmp li:not(.drag):ho
 </div></details>
 <div class="row" id="fon" hidden><span id="fsum"></span><button class="act alt sm" id="clr">Effacer les filtres</button></div>
 </div></div>
-<main class="w"><section id="news" hidden></section><section id="wipw" hidden><h2 id="wiph">En cours</h2><div id="kb"></div></section><section id="inboxw" hidden><h2 id="inh">À trier</h2><p class="sub">Nouveaux bugs et demandes. Ils restent ici tant que tu ne les as pas placés : fais-les glisser dans ton ordre, ou touche ⤒ (en haut), ⤓ (en bas) ou le ↓ rouge (juste sous la limite).</p><ol id="inbox"></ol></section><p id="note"></p><ol id="list"></ol><p id="empty">Aucun élément ne correspond aux filtres.</p><details id="gone" hidden></details><details id="done"></details></main><div id="selbar" hidden><span id="seln"></span><button class="act" data-g="top">⤒ En haut</button><button class="act" data-g="lim">🛑 Juste avant la limite</button><button class="act" data-g="under">↓ Juste sous la limite</button><button class="act" data-g="bottom">⤓ En bas</button><button class="act alt sdel" data-g="del">✕ Supprimer</button><button class="act alt" data-g="none">Fin</button></div>
+<main class="w"><section id="news" hidden></section><section id="wipw" hidden><h2 id="wiph">En cours</h2><div id="kb"></div></section><section id="inboxw" hidden><h2 id="inh">À trier</h2><p class="sub">Nouveaux bugs et demandes. Ils restent ici tant que tu ne les as pas placés : fais-les glisser dans ton ordre, ou touche ⤒ (en haut), ⤓ (en bas) ou le ↓ rouge (juste sous la limite).</p><ol id="inbox"></ol></section><p id="note"></p><ol id="list"></ol><p id="empty">Aucun élément ne correspond aux filtres.</p><details id="gone" hidden></details><details id="done"></details></main><div id="lb" hidden role="dialog" aria-modal="true" aria-label="Image"><img id="lbi" alt=""><p id="lbc"></p><button id="lbp" aria-label="Image précédente">‹</button><button id="lbn" aria-label="Image suivante">›</button><button id="lbx" aria-label="Fermer">✕</button></div><div id="selbar" hidden><span id="seln"></span><button class="act" data-g="top">⤒ En haut</button><button class="act" data-g="lim">🛑 Juste avant la limite</button><button class="act" data-g="under">↓ Juste sous la limite</button><button class="act" data-g="bottom">⤓ En bas</button><button class="act alt sdel" data-g="del">✕ Supprimer</button><button class="act alt" data-g="none">Fin</button></div>
 <script type="application/json" id="config">@@CONFIG@@</script>
 <script type="application/json" id="data">
 @@CARTES@@
@@ -163,6 +169,9 @@ let sel=new Set(),selMode=false,seenRef=null,newIds=new Set(),pkOpen=null;
 const short=t=>t.length>160?t.slice(0,157)+'…':t;
 // n = short title (Glums 22/12: cards too wordy to sort); t = short text shown under it, no button to tap (Glums 22/12 15:11)
 const tl=x=>x.n||short(x.t);
+// 1.6.0 (Glums 26/12): pictures of what changes on screen, files published next to the page (img/…), tap to enlarge
+const imOk=s=>typeof s==='string'&&/^img\/[A-Za-z0-9._-]+\.(webp|png|jpe?g)$/.test(s),imsOf=x=>Array.isArray(x.im)?x.im.filter(imOk):[];
+const ims=x=>{const L=imsOf(x);return L.length?`<div class="ims">${L.map((s,j)=>`<button class="imb" data-img="${esc(x.id)}" data-j="${j}" aria-label="Voir l'image ${j+1} sur ${L.length} de ${esc(x.id)}"><img src="${esc(s)}" alt="" loading="lazy" decoding="async"></button>`).join('')}</div>`:''};
 const inbox=()=>{const s=new Set(order);return ITEMS.filter(x=>!s.has(x.id)&&!removed.has(x.id)).map(x=>x.id)};
 // the one count of cards to sort: a card in progress (s) is in the kanban, not in « À trier », even if it was never placed
 const toSort=()=>inbox().filter(i=>!BY[i].s);
@@ -189,7 +198,7 @@ function card(i,k,len,rank,inb){const x=BY[i],mine=view==='mine'||view==='ep';
   :`<button data-m="-1" aria-label="Monter" ${mine&&k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre" ${mine&&k<len-1?'':'disabled'}>▼</button>`;
  const del=`<button class="del" data-del="1" aria-label="Supprimer ${esc(i)}" title="Supprimer">✕</button>`;
  const hc=EPICS.length&&EPC[x.epk];let tg='';
- return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${inb?' inb':''}${hc?' hasep':''}${sel.has(i)?' sel':''}${pkOpen===i?' op':''}"${hc?epst(x.epk):''}${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div class="cb"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}<div class="tags">${tg=`${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${!EPICS.length&&inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span><span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}`}</div></div><div class="ud">${ud}${del}</div><div class="pk"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p>${esc(x.t)}</p>`:''}<div class="tags">${tg}</div></div></li>`}
+ return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${inb?' inb':''}${hc?' hasep':''}${sel.has(i)?' sel':''}${pkOpen===i?' op':''}"${hc?epst(x.epk):''}${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div class="cb"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}${ims(x)}<div class="tags">${tg=`${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${!EPICS.length&&inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}${imsOf(x).length?`<span class="tg imc" title="Images">🖼 ${imsOf(x).length}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span><span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}`}</div></div><div class="ud">${ud}${del}</div><div class="pk"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p>${esc(x.t)}</p>`:''}${ims(x)}<div class="tags">${tg}</div></div></li>`}
 function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine';
  $('list').innerHTML=view==='ep'?epGroups(ids,inb,rank):ids.map((i,k)=>card(i,k,ids.length,rank[i],false)).join('');
  $('inbox').innerHTML=view==='ep'?'':inb.map((i,k)=>card(i,k,inb.length,0,true)).join('');
@@ -280,7 +289,14 @@ function markSeen(){const w=maxW();newIds=new Set();try{localStorage.setItem('bk
 function setNews(w){if(!w){markSeen();return}newIds=new Set(DONE.filter(x=>x.w&&x.w>w).map(x=>x.id));render()}
 $('selbar').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;b.dataset.g==='none'?setSelMode(false):b.dataset.g==='del'?delMany(selOrdered()):moveSel(b.dataset.g)});
 $('msel').addEventListener('click',()=>setSelMode(!selMode));
+let LB=null;
+function lbShow(){const L=imsOf(BY[LB.id]);if(!L.length)return lbClose();LB.j=(LB.j+L.length)%L.length;$('lbi').src=L[LB.j];$('lbi').alt=`${LB.id}, image ${LB.j+1} sur ${L.length}`;$('lbc').textContent=`${LB.id} · ${tl(BY[LB.id])}${L.length>1?` · ${LB.j+1}/${L.length}`:''}`;$('lbp').hidden=$('lbn').hidden=L.length<2}
+function lbOpen(id,j){if(!BY[id])return;LB={id,j,back:document.activeElement};$('lb').hidden=false;lbShow();$('lbx').focus()}
+function lbClose(){if(!LB)return;$('lb').hidden=true;$('lbi').removeAttribute('src');const b=LB.back;LB=null;b&&b.focus&&b.focus()}
+$('lb').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.id==='lbp'){LB.j--;lbShow()}else if(b&&b.id==='lbn'){LB.j++;lbShow()}else lbClose()});
+document.addEventListener('keydown',e=>{if(!LB)return;if(e.key==='Escape')lbClose();else if(e.key==='ArrowLeft'){LB.j--;lbShow()}else if(e.key==='ArrowRight'){LB.j++;lbShow()}});
 document.querySelector('main').addEventListener('click',e=>{if(e.target.id==='seen')return markSeen();
+ const ib=e.target.closest('[data-img]');if(ib)return lbOpen(ib.dataset.img,+ib.dataset.j||0);
  if(!selMode&&document.body.classList.contains('cmp')&&!e.target.closest('button,summary')){const li=e.target.closest('#list li[data-id],#inbox li[data-id]');const i=li&&li.dataset.id!==LIM?li.dataset.id:null;
   document.querySelectorAll('li.op').forEach(x=>x.classList.remove('op'));pkOpen=i&&pkOpen!==i?i:null;if(pkOpen)li.classList.add('op');if(i)return}
  if(selMode&&!e.target.closest('button,summary')){const li=e.target.closest('#list li[data-id],#inbox li[data-id]');if(li&&li.dataset.id!==LIM){const i=li.dataset.id;sel.has(i)?sel.delete(i):sel.add(i);render()}return}

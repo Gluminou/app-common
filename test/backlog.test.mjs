@@ -39,6 +39,8 @@ assert.equal((page.match(/inbox\(\)\.(filter|length)/g) || []).length, 1, 'compt
 const EP = { epics: [{ id: 'ftue', n: 'Premier lancement', t: 'Le but en une phrase' }, { id: 'vente', n: 'Vente' }] };
 assert.equal(verifier([{ ...cartes[0], ep: 'ftue' }], EP).erreurs.length, 0);
 assert.ok(verifier([{ ...cartes[0], ep: 'autre' }], EP).erreurs.length, 'Epic inconnu');
+assert.equal(verifier([{ ...cartes[0], im: ['img/JEU-1-1.webp'] }]).erreurs.length, 0);
+for (const im of [[], ['../x.webp'], ['img/a b.webp'], ['https://x.y/a.png'], 'img/a.webp']) assert.ok(verifier([{ ...cartes[0], im }]).erreurs.length, 'images : ' + JSON.stringify(im));
 assert.ok(verifier([{ ...cartes[0] }], EP).erreurs.length, 'carte ouverte sans Epic');
 assert.ok(verifier([{ ...cartes[0], ep: 'ftue' }]).erreurs.length, 'ep sans liste d\'Epic');
 assert.ok(verifier(cartes, { epics: [{ id: 'A B', n: 'x' }] }).erreurs.length, 'identifiant d\'Epic');

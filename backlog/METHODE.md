@@ -39,6 +39,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 | `id` | Trois lettres de catégorie et un numéro : `TEC-04`. Jamais réutilisé, même après une suppression |
 | `c` | Catégorie, propre au projet |
 | `ep` | Epic de la carte : l'identifiant d'un Epic de la liste du projet (voir « Les Epic »). Obligatoire pour une nouvelle carte dès que le projet a des Epic |
+| `im` | Images du changement (avant/après, maquette) : 1 à 8 chemins `img/<ID>-<n>.webp`, fichiers publiés dans l'artefact à côté de la page. Obligatoire pour une carte qui change un écran, dès que l'image existe |
 | `n` | Titre court, ce que Glums lit pour trier : 3 à 8 mots, 70 caractères au plus, le besoin vu par lui (« Première défaite accompagnée »), sans ID, sans détail technique ni prix |
 | `t` | Le texte court, affiché en entier sous le titre, sans bouton à toucher (Glums ne veut rien à déplier) : le besoin en clair, compréhensible seul. Puis les choix de Glums avec leur date, les dépendances par ID, et le résultat une fois livré. Une à trois phrases : ce qui sert à décider, pas le journal du travail. Une carte sans titre montre le début de son texte ; le texte entier reste dans les données pour les fils qui développent |
 | `o` | Origine : `Bug signalé` (par Glums), `Ta demande`, `Bug connu` (vu par Claude), `Idée de Claude`. Rien si aucune ne convient |
@@ -62,6 +63,14 @@ Un Epic est un grand but du projet (« Premier lancement », « Vendre le CP »)
 - L'Epic ne change pas l'ordre. La vue « Par Epic » montre un titre par Epic (son but, le nombre de cartes, combien au-dessus de la limite, le coût), puis ses cartes dans l'ordre de Glums avec leur numéro de rang. Les flèches y déplacent une carte parmi celles de son Epic seulement ; glisser une carte et la limite se fait dans « Mon ordre ».
 - Chaque Epic a sa couleur (champ `col` facultatif, sinon une palette dans l'ordre de la liste) : bande à gauche de chaque carte, étiquette colorée en tête des étiquettes, y compris sur les cartes à trier, qui n'ont plus d'étiquette « Nouveau ».
 - Les cartes livrées gardent leur Epic si elles en ont un ; on ne revient pas en arrière sur les anciennes.
+
+## Les images
+
+Glums doit voir ce qui change dans l'application (demande du 26/12). Toute carte qui change un écran porte son image : une planche avant/après, ou la maquette quand l'écran n'existe pas encore. Un refus de Glums retire l'image avec le reste.
+
+- Le fichier : WebP, 1600 px de large au plus, qualité 80, 300 Ko au plus, nommé `img/<ID>-<n>.webp` (`img/JEU-118-1.webp`). Une planche partagée par plusieurs cartes garde un seul fichier, cité par chacune.
+- La publication : `publish_files` sur l'artefact du backlog en mode `patch`, avec le seul fichier image (les autres fichiers restent), puis le champ `im` de la carte par `edit_version`. Ne jamais republier `index.html` depuis une copie ancienne pour l'occasion.
+- La page montre des vignettes sous le texte (chargées seulement quand elles arrivent à l'écran) ; un toucher ou un clic ouvre l'image en grand, avec ‹ › s'il y en a plusieurs. En « Une ligne », l'étiquette 🖼 donne leur nombre et le détail de la carte les montre.
 
 ## La page
 

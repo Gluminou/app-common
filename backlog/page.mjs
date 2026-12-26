@@ -75,6 +75,8 @@ export function verifier(cartes, config = {}) {
     if (x.k != null && x.k !== '' && !(Number.isInteger(+x.k) && +x.k >= 0 && +x.k <= 6)) e('coût de 0 à 6');
     if (x.w && !/^\d{4}-\d\d-\d\dT\d\d:\d\dZ$/.test(x.w)) e('date de livraison en UTC : AAAA-MM-JJTHH:MMZ');
     if (x.f != null && !/^https:\/\/claude\.ai\/[^\s"'<>]+$/.test(x.f)) e('lien du fil (f) attendu sous la forme https://claude.ai/…');
+    // 1.6.0 : images du changement, fichiers publiés à côté de la page
+    if (x.im != null && !(Array.isArray(x.im) && x.im.length >= 1 && x.im.length <= 8 && x.im.every(s => typeof s === 'string' && /^img\/[A-Za-z0-9._-]+\.(webp|png|jpe?g)$/.test(s)))) e('images (im) : 1 à 8 chemins img/nom.webp (ou .png, .jpg)');
     if (x.d && !x.w) e('livrée sans date (w)');
     if (x.w && !x.d) e('date de livraison sans version (d)');
     if (!x.d && x.k == null) a('coût à estimer');
