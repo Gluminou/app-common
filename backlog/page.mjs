@@ -82,6 +82,8 @@ export function verifier(cartes, config = {}) {
     if (x.s && !x.d && x.v == null) a('en cours sans version visée (v) : la page affiche « Version à décider »');
     // 1.8.0 : question qui attend la réponse de Glums (section « À valider »)
     if (x.q != null && !(typeof x.q === 'string' && x.q.trim() && x.q.length <= 300 && !/\n/.test(x.q))) e('question (q) : une ou deux phrases, 300 caractères au plus, sans retour à la ligne');
+    if (x.qo != null && !(Array.isArray(x.qo) && x.qo.length >= 2 && x.qo.length <= 4 && x.qo.every(o => typeof o === 'string' && o.trim() && o.length <= 40))) e('options de réponse (qo) : 2 à 4 libellés de 40 caractères au plus');
+    if (x.qo != null && !x.q) e('options (qo) sans question (q)');
     if (x.qn != null && x.qn !== true) e('qn vaut true (question pas urgente) ou est absent');
     if (x.qn && !x.q) e('qn sans question (q)');
     if (x.d && x.q) a('livrée mais encore « À valider » : retirer q');

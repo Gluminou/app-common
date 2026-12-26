@@ -48,6 +48,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 | `k` | Coût en argent : `0` gratuit, `1` moins de 1 $, `2` 1 à 5 $, `3` 5 à 8 $, `4` 8 à 15 $, `5` 15 à 25 $, `6` plus de 25 $ |
 | `s` | Étape, seulement pendant le travail |
 | `q`, `qn` | Question qui attend la réponse de Glums, une ou deux phrases (« Valides-tu la maquette ? ») : la carte apparaît dans « À valider ». `qn: true` = pas urgent, en bas de la liste |
+| `qo` | Pour un choix entre options (achat unique ou abonnement) : 2 à 4 libellés courts, un bouton chacun. Sans `qo`, les boutons sont « Je valide » et « Je ne valide pas » |
 | `v` | Version visée par une carte en cours (`4.156`, `4.156.1`) : le fil qui gère les sorties la pose quand la carte entre dans une version prévue, et la change si elle glisse. Sans `v`, la page affiche « Version à décider » : ne jamais en inventer une. Inutile une fois livrée (`d` dit la version réelle) |
 | `f` | Lien du fil qui travaille sur la carte : l'adresse de sa session, `https://claude.ai/code/session_…`. Dans le kanban, toucher la carte ouvre ce fil ; sans `f`, la carte n'est pas un lien |
 | `d`, `w` | Version ou nature de la livraison, et date UTC `2026-12-22T04:28Z` |
@@ -81,7 +82,18 @@ Glums doit trouver en un endroit tout ce qui attend sa réponse (demande du 26/1
 - Un fil écrit `q` dès qu'il attend un avis, une validation ou un choix de Glums, et le retire dès la réponse, dans la même modification que la suite (nouvelle étape `s`, ou carte retirée). La question est posée en clair, comme sur une carte de décision.
 - Une carte avec `q` se range dans la colonne « Attend ton accord » du kanban.
 - `qn: true` pour une question qui peut attendre : elle reste visible, en bas de la liste.
-- Une question sans fil (`f`) ne peut pas recevoir de réponse : mettre `f` avec `q`.
+- Une question sans fil (`f`) ne sait pas où aller : mettre `f` avec `q`.
+
+### Répondre dans la page (1.9.0)
+
+Glums répond sans quitter le backlog : « Je valide », ou « Je ne valide pas » avec un texte pour dire pourquoi ; pour une carte avec `qo`, un bouton par option et un mot facultatif. Sa réponse s'enregistre dans `state/answers` (`a` : `{ID: {r, c, at, q, sent}}`, `r` = `oui`, `non` ou le libellé choisi, `q` = la question à laquelle il a répondu) et peut s'annuler d'un bouton tant que la carte est là.
+
+- La page prévient Claude par un commentaire envoyé à Claude sur l'artefact (capacité `comments`), qui réveille un fil abonné à l'artefact. Ce fil lit `state/answers` et transmet la réponse au fil de la carte (`f`), en citant la question et la réponse.
+- Si l'envoi échoue (pas de session, accord refusé), la réponse reste dans `state/answers` : chaque fil relit ce document à chaque réveil, avant de travailler une carte qui a `q`.
+- Le fil de la carte applique la réponse, retire `q` (et `qo`, `qn`) dans la même modification que la suite, et ferme sa carte de décision si elle était ouverte dans le fil (avec l'option choisie). Une réponse donnée d'abord sur la carte de décision retire de même `q` de la page.
+- Une réponse dont la question a changé depuis (`q` différent) ne vaut plus : la carte revient à répondre.
+- Un bouton ne vaut jamais accord de dépense : toute dépense d'argent se confirme encore dans le chat.
+- Claude n'écrit jamais dans `state/answers`.
 
 ## La page
 
@@ -92,6 +104,7 @@ Les cartes sont dans la page (bloc `data`, une par ligne), les réglages du proj
 | `state/order` | `ids` dans l'ordre, avec `LIMITE` à la place de la barre | lit, n'écrit jamais sauf demande explicite |
 | `state/removed` | cartes supprimées par Glums | lit, ne les recrée pas |
 | `state/seen` | dernière livraison vue | ne touche pas |
+| `state/answers` | réponses de Glums à « À valider » | lit, n'écrit jamais |
 
 Une carte absente de `order` et de `removed`, sans `d`, est « à trier ». Si `state/order` n'existe pas encore, Glums n'a jamais rangé ce tableau : lui demander de le faire avant de développer.
 
