@@ -51,6 +51,8 @@ li.drag{border-color:var(--plum);box-shadow:0 8px 24px rgba(40,20,70,.25);positi
 .ud{display:flex;flex-direction:column;gap:4px}
 .ud button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;width:44px;height:34px;cursor:pointer}
 .ud button:disabled{opacity:.3;cursor:default}
+/* a card to sort has four buttons (⤒ 🛑↓ ⤓ ✕): lower ones so the card does not grow */
+li.inb .ud{gap:3px}li.inb .ud button{height:27px;font-size:12px}
 #empty{display:none;color:var(--mute);padding:20px 0}
 li.lim{background:#b3261e;border-color:#b3261e;color:#fff;align-items:center}li.lim .h,li.lim .n{color:#fff}li.lim .t{margin:0;font-weight:600}li.lim .ud button{background:#fff;color:#21182e}
 li.below{opacity:.62}.tg.stop{border-color:#b3261e;color:light-dark(#b3261e,#ff9d96);font-weight:600}
@@ -104,7 +106,7 @@ li.eph{display:block;background:none;border:0;border-bottom:2px solid var(--plum
 </div></details>
 <div class="row" id="fon" hidden><span id="fsum"></span><button class="act alt sm" id="clr">Effacer les filtres</button></div>
 </div></div>
-<main class="w"><section id="news" hidden></section><section id="wipw" hidden><h2 id="wiph">En cours</h2><div id="kb"></div></section><section id="inboxw" hidden><h2 id="inh">À trier</h2><p class="sub">Nouveaux bugs et demandes. Ils restent ici tant que tu ne les as pas placés : fais-les glisser dans ton ordre, ou touche ⤒ (en haut) ou ⤓ (en bas).</p><ol id="inbox"></ol></section><p id="note"></p><ol id="list"></ol><p id="empty">Aucun élément ne correspond aux filtres.</p><details id="gone" hidden></details><details id="done"></details></main><div id="selbar" hidden><span id="seln"></span><button class="act" data-g="top">⤒ En haut</button><button class="act" data-g="lim">🛑 Juste avant la limite</button><button class="act" data-g="bottom">⤓ En bas</button><button class="act alt sdel" data-g="del">✕ Supprimer</button><button class="act alt" data-g="none">Fin</button></div>
+<main class="w"><section id="news" hidden></section><section id="wipw" hidden><h2 id="wiph">En cours</h2><div id="kb"></div></section><section id="inboxw" hidden><h2 id="inh">À trier</h2><p class="sub">Nouveaux bugs et demandes. Ils restent ici tant que tu ne les as pas placés : fais-les glisser dans ton ordre, ou touche ⤒ (en haut), 🛑↓ (juste sous la limite) ou ⤓ (en bas).</p><ol id="inbox"></ol></section><p id="note"></p><ol id="list"></ol><p id="empty">Aucun élément ne correspond aux filtres.</p><details id="gone" hidden></details><details id="done"></details></main><div id="selbar" hidden><span id="seln"></span><button class="act" data-g="top">⤒ En haut</button><button class="act" data-g="lim">🛑 Juste avant la limite</button><button class="act" data-g="under">🛑↓ Juste sous la limite</button><button class="act" data-g="bottom">⤓ En bas</button><button class="act alt sdel" data-g="del">✕ Supprimer</button><button class="act alt" data-g="none">Fin</button></div>
 <script type="application/json" id="config">@@CONFIG@@</script>
 <script type="application/json" id="data">
 @@CARTES@@
@@ -156,10 +158,10 @@ const shownIn=()=>sorted(toSort().filter(i=>pass(BY[i])));
 const filtered=()=>Object.values(F).some(s=>s.size)||$('q').value.trim();
 function card(i,k,len,rank,inb){const x=BY[i],mine=view==='mine'||view==='ep';
  if(i===LIM)return `<li data-id="${LIM}" class="lim"><button class="h" aria-label="Déplacer la limite de développement">⠿</button><div class="n">🛑</div><div><p class="t">Limite de développement : rien en dessous n'est développé.</p></div><div class="ud"><button data-m="-1" aria-label="Monter la limite" ${k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre la limite" ${k<len-1?'':'disabled'}>▼</button></div></li>`;
- const ud=inb?`<button data-m="top" aria-label="Placer ${esc(i)} en haut de mon ordre">⤒</button><button data-m="bottom" aria-label="Placer ${esc(i)} en bas de mon ordre">⤓</button>`
+ const ud=inb?`<button data-m="top" aria-label="Placer ${esc(i)} en haut de mon ordre" title="En haut">⤒</button><button data-m="under" aria-label="Placer ${esc(i)} juste sous la limite" title="Juste sous la limite">🛑↓</button><button data-m="bottom" aria-label="Placer ${esc(i)} en bas de mon ordre" title="En bas">⤓</button>`
   :`<button data-m="-1" aria-label="Monter" ${mine&&k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre" ${mine&&k<len-1?'':'disabled'}>▼</button>`;
  const del=`<button class="del" data-del="1" aria-label="Supprimer ${esc(i)}" title="Supprimer">✕</button>`;
- return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${sel.has(i)?' sel':''}"${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}<div class="tags">${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span>${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}<span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}</div></div><div class="ud">${ud}${del}</div></li>`}
+ return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${inb?' inb':''}${sel.has(i)?' sel':''}"${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}<div class="tags">${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span>${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}<span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}</div></div><div class="ud">${ud}${del}</div></li>`}
 function render(){const ids=shown(),inb=shownIn(),rank=ranks(),mine=view==='mine';
  $('list').innerHTML=view==='ep'?epGroups(ids,inb,rank):ids.map((i,k)=>card(i,k,ids.length,rank[i],false)).join('');
  $('inbox').innerHTML=view==='ep'?'':inb.map((i,k)=>card(i,k,inb.length,0,true)).join('');
@@ -235,12 +237,14 @@ function applyVisible(newVis){const known=new Set(order),extra=newVis.filter(i=>
  order=order.map(i=>vis.has(i)?rest[k++]:i);
  for(const e of extra){const p=newVis.indexOf(e),nx=newVis.slice(p+1).find(i=>known.has(i)),pv=newVis.slice(0,p).reverse().find(i=>known.has(i));
   if(nx)order.splice(order.indexOf(nx),0,e);else if(pv)order.splice(order.indexOf(pv)+1,0,e);else order.push(e)}}
-function place(i,top){order=top?[i,...order]:[...order,i];render();save();status(`${i} placé ${top?'en haut':'en bas'} de ton ordre`)}
+// where: 'top', 'bottom' or 'under' = right below the development limit (1.4.1, Glums 26/12: send a card to sort there)
+const afterLim=ids=>{const l=order.indexOf(LIM);l<0?order.push(...ids):order.splice(l+1,0,...ids)};
+function place(i,where){if(where==='top')order=[i,...order];else if(where==='under')afterLim([i]);else order=[...order,i];render();save();status(`${i} placé ${where==='top'?'en haut de ton ordre':where==='under'?'juste sous la limite':'en bas de ton ordre'}`)}
 // several cards at once: sel holds ids (ranked or inbox); moves keep their current relative order
 const selOrdered=()=>{const inb=inbox();return [...order.filter(i=>sel.has(i)),...inb.filter(i=>sel.has(i))]};
 function moveSel(g){const ids=selOrdered();if(!ids.length)return;const S=new Set(ids);order=order.filter(i=>!S.has(i));
- if(g==='top')order=[...ids,...order];else if(g==='bottom')order=[...order,...ids];else{const l=order.indexOf(LIM);l<0?order.push(...ids):order.splice(l,0,...ids)}
- sel.clear();render();save();status(`${ids.length} carte${ids.length>1?'s':''} déplacée${ids.length>1?'s':''} ${g==='top'?'en haut':g==='bottom'?'en bas':'juste avant la limite'}`)}
+ if(g==='top')order=[...ids,...order];else if(g==='bottom')order=[...order,...ids];else if(g==='under')afterLim(ids);else{const l=order.indexOf(LIM);l<0?order.push(...ids):order.splice(l,0,...ids)}
+ sel.clear();render();save();status(`${ids.length} carte${ids.length>1?'s':''} déplacée${ids.length>1?'s':''} ${g==='top'?'en haut':g==='bottom'?'en bas':g==='under'?'juste sous la limite':'juste avant la limite'}`)}
 function setSelMode(on){selMode=on;sel.clear();render()}
 // « Terminé depuis ta dernière visite »: state/seen {w} = newest delivery time already seen
 const maxW=()=>DONE.reduce((m,x)=>x.w&&x.w>m?x.w:m,'');
@@ -253,7 +257,7 @@ document.querySelector('main').addEventListener('click',e=>{if(e.target.id==='se
  const d=e.target.closest('button[data-del]'),bk=e.target.closest('button[data-back]');
  if(d)return delItem(d.closest('li').dataset.id);if(bk)return backItem(bk.dataset.back,null);
  const b=e.target.closest('button[data-m]');if(!b)return;const li=b.closest('li'),id=li.dataset.id;
- if(b.dataset.m==='top'||b.dataset.m==='bottom')return place(id,b.dataset.m==='top');
+ if(b.dataset.m==='top'||b.dataset.m==='bottom'||b.dataset.m==='under')return place(id,b.dataset.m);
  if(view!=='mine'&&view!=='ep')return;const ids=view==='ep'?shown().filter(i=>BY[i].epk===BY[id].epk):shown(),p=ids.indexOf(id),q=p+(+b.dataset.m);if(q<0||q>=ids.length)return;
  [ids[p],ids[q]]=[ids[q],ids[p]];applyVisible(ids);render();save();
  document.querySelector(`#list li[data-id="${CSS.escape(ids[q])}"] button[data-m="${b.dataset.m}"]`)?.focus()});
