@@ -86,7 +86,7 @@ Glums doit trouver en un endroit tout ce qui attend sa réponse (demande du 26/1
 
 ### Répondre dans la page (1.9.0)
 
-Glums répond sans quitter le backlog : « Je valide », ou « Je ne valide pas » avec un texte pour dire pourquoi ; pour une carte avec `qo`, un bouton par option et un mot facultatif. Sa réponse s'enregistre dans `state/answers` (`a` : `{ID: {r, c, at, q, sent}}`, `r` = `oui`, `non` ou le libellé choisi, `q` = la question à laquelle il a répondu) et peut s'annuler d'un bouton tant que la carte est là.
+Glums répond sans quitter le backlog : « Je valide », ou « Je ne valide pas » avec un texte pour dire pourquoi ; pour une carte avec `qo`, un bouton par option et un mot facultatif. Sa réponse s'enregistre dans `state/answers` (`a` : `{ID: {r, c, at, q, sent}}`, `r` = `oui`, `non` ou le libellé choisi, `q` = la question à laquelle il a répondu) Dès qu'il a répondu, la carte quitte « À valider » (1.10.0) : seule une ligne « Ta réponse sur … » avec « Annuler » reste une dizaine de secondes. Elle perd aussi l'étiquette « À valider » et la colonne « Attend ton accord », même si son fil n'a pas encore retiré `q`.
 
 - La page prévient Claude par un commentaire envoyé à Claude sur l'artefact (capacité `comments`). Ce commentaire réveille tous les fils abonnés à l'artefact, et tout fil qui publie ou modifie la page s'y abonne de lui-même, à chaque modification (premier essai, 26/12 : une trentaine de fils réveillés à la fois). Donc :
   - un seul fil reste abonné : celui qui tient le backlog, nommé dans `config.gardien`. Il lit `state/answers` et transmet chaque réponse au fil de la carte (`f`), en citant la question et la réponse ;

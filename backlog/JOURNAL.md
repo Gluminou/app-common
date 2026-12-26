@@ -23,3 +23,4 @@
 | 1.9.2 | 2026-12-26 | Monstres Malins | Correctif signalé par Glums : après une première réponse, les autres boutons de « À valider » ne faisaient plus rien (« Je ne valide pas » compris). Les données lues dans la base sont figées et la page les modifiait sur place ; elle travaille maintenant sur une copie. |
 | 1.9.3 | 2026-12-26 | Monstres Malins | « À valider » : la question passe en texte normal, seul le titre reste en gras (Glums : tout le texte était en gras). |
 | 1.9.4 | 2026-12-26 | Monstres Malins | « À valider » : mêmes tailles de texte que les cartes de la liste (titre comme un titre de carte, question comme le texte court), au lieu d'un texte plus grand. |
+| 1.10.0 | 2026-12-26 | Monstres Malins | Une carte à laquelle on a répondu quitte « À valider » tout de suite ; une ligne « Ta réponse sur … » avec « Annuler » reste une dizaine de secondes. |
