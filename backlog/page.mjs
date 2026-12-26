@@ -50,8 +50,17 @@ export function lire(page) {
   return { version: null, config: c, cartes };
 }
 
-export function verifier(cartes) {
+export function verifier(cartes, config = {}) {
   const erreurs = [], avis = [], vus = new Set();
+  // Epic (1.4.0) : la liste du projet est dans config.epics, chaque carte nomme la sienne dans ep
+  const epics = config.epics == null ? [] : config.epics, eids = new Set();
+  if (!Array.isArray(epics)) erreurs.push('config : epics doit être une liste');
+  else for (const ep of epics) {
+    if (!ep || !/^[a-z0-9-]{1,30}$/.test(ep.id || '')) erreurs.push(`config : Epic sans identifiant valide (minuscules, chiffres, tirets) : ${JSON.stringify(ep)}`);
+    else if (eids.has(ep.id)) erreurs.push('config : Epic en double : ' + ep.id);
+    else eids.add(ep.id);
+    if (!ep || typeof ep.n !== 'string' || !ep.n.trim() || ep.n.length > 40) erreurs.push(`config : nom (n) de l'Epic ${ep && ep.id} de 1 à 40 caractères`);
+  }
   for (const x of cartes) {
     const e = t => erreurs.push(`${x.id || '(sans ID)'} : ${t}`), a = t => avis.push(`${x.id} : ${t}`);
     if (!/^[A-Z]{3}-\d{2,}$/.test(x.id || '')) e('ID attendu sous la forme ABC-01');
@@ -71,6 +80,8 @@ export function verifier(cartes) {
     if (!x.d && !x.n) a('titre court (n) à écrire');
     if (x.s && !x.d && !x.f) a('en cours sans lien vers son fil (f)');
     if (x.d && x.s) a('livrée mais encore marquée « ' + x.s + ' » : retirer s');
+    if (x.ep != null && !eids.has(x.ep)) e('Epic inconnu : ' + x.ep);
+    if (eids.size && !x.d && x.ep == null) a('Epic à choisir (ep)');
     if (/\u2014/.test(x.t || '')) a('tiret cadratin dans le texte');
   }
   return { erreurs, avis };
@@ -84,10 +95,10 @@ export function maj(ancienne, plus = {}) {
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fs.realpathSync(fileURLToPath(import.meta.url))) {
   const [cmd, ...p] = process.argv.slice(2), lis = f => fs.readFileSync(f, 'utf8');
-  const bilan = cartes => { const { erreurs, avis } = verifier(cartes); avis.slice(0, 20).forEach(t => console.log('avis    ' + t)); if (avis.length > 20) console.log(`avis    … et ${avis.length - 20} autres`); erreurs.forEach(t => console.error('ERREUR  ' + t)); console.log(`${cartes.length} cartes, dont ${cartes.filter(x => x.d).length} livrées ; ${erreurs.length} erreur(s), ${avis.length} avis`); if (erreurs.length) process.exitCode = 1; return !erreurs.length; };
-  if (cmd === 'nouveau' && p.length === 3) { const cartes = JSON.parse(lis(p[1])); if (bilan(cartes)) { fs.writeFileSync(p[2], fabriquer(JSON.parse(lis(p[0])), cartes)); console.log(`Page écrite, méthode ${VERSION}`); } }
-  else if (cmd === 'maj' && p.length >= 2) { const r = maj(lis(p[0]), p[2] ? JSON.parse(lis(p[2])) : {}); if (bilan(r.cartes)) { fs.writeFileSync(p[1], r.page); console.log(`Page mise à niveau : ${r.de || 'avant la référence commune'} → ${VERSION}`); } }
-  else if (cmd === 'verifier' && p.length === 1) { const r = lire(lis(p[0])); console.log(`Méthode de la page : ${r.version || 'avant la référence commune'} ; référence : ${VERSION}`); bilan(r.cartes); }
+  const bilan = (cartes, config) => { const { erreurs, avis } = verifier(cartes, config); avis.slice(0, 20).forEach(t => console.log('avis    ' + t)); if (avis.length > 20) console.log(`avis    … et ${avis.length - 20} autres`); erreurs.forEach(t => console.error('ERREUR  ' + t)); console.log(`${cartes.length} cartes, dont ${cartes.filter(x => x.d).length} livrées ; ${erreurs.length} erreur(s), ${avis.length} avis`); if (erreurs.length) process.exitCode = 1; return !erreurs.length; };
+  if (cmd === 'nouveau' && p.length === 3) { const cartes = JSON.parse(lis(p[1])), config = JSON.parse(lis(p[0])); if (bilan(cartes, config)) { fs.writeFileSync(p[2], fabriquer(config, cartes)); console.log(`Page écrite, méthode ${VERSION}`); } }
+  else if (cmd === 'maj' && p.length >= 2) { const r = maj(lis(p[0]), p[2] ? JSON.parse(lis(p[2])) : {}); if (bilan(r.cartes, lire(r.page).config)) { fs.writeFileSync(p[1], r.page); console.log(`Page mise à niveau : ${r.de || 'avant la référence commune'} → ${VERSION}`); } }
+  else if (cmd === 'verifier' && p.length === 1) { const r = lire(lis(p[0])); console.log(`Méthode de la page : ${r.version || 'avant la référence commune'} ; référence : ${VERSION}`); bilan(r.cartes, r.config); }
   else if (cmd === 'extraire' && p.length === 1) { const r = lire(lis(p[0])); console.log(JSON.stringify(r, null, 1)); }
   else { console.error('Usage : nouveau config.json cartes.json sortie.html | maj ancienne.html sortie.html [config.json] | verifier page.html | extraire page.html'); process.exitCode = 2; }
 }

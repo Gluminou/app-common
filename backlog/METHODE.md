@@ -38,6 +38,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 | --- | --- |
 | `id` | Trois lettres de catégorie et un numéro : `TEC-04`. Jamais réutilisé, même après une suppression |
 | `c` | Catégorie, propre au projet |
+| `ep` | Epic de la carte : l'identifiant d'un Epic de la liste du projet (voir « Les Epic »). Obligatoire pour une nouvelle carte dès que le projet a des Epic |
 | `n` | Titre court, ce que Glums lit pour trier : 3 à 8 mots, 70 caractères au plus, le besoin vu par lui (« Première défaite accompagnée »), sans ID, sans détail technique ni prix |
 | `t` | Le texte court, affiché en entier sous le titre, sans bouton à toucher (Glums ne veut rien à déplier) : le besoin en clair, compréhensible seul. Puis les choix de Glums avec leur date, les dépendances par ID, et le résultat une fois livré. Une à trois phrases : ce qui sert à décider, pas le journal du travail. Une carte sans titre montre le début de son texte ; le texte entier reste dans les données pour les fils qui développent |
 | `o` | Origine : `Bug signalé` (par Glums), `Ta demande`, `Bug connu` (vu par Claude), `Idée de Claude`. Rien si aucune ne convient |
@@ -51,6 +52,14 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 Étapes du kanban, déduites de `s` : Conception, Développement, Dessins et voix, Vérification, Attend ton accord, Prêt attend une version.
 
 Chaque nouvelle carte a son titre `n` (demande de Glums du 22/12 : des cartes trop longues se trient mal). Une carte qui se complète garde un titre juste. Un sujet trop gros se découpe en plusieurs cartes livrables seules. Pas de tiret cadratin, et le pinyin suit chaque caractère chinois.
+
+## Les Epic
+
+Un Epic est un grand but du projet (« Premier lancement », « Vendre le CP ») sous lequel les cartes se rangent (demande de Glums du 26/12). La liste est un réglage du projet : le tableau `epics` du bloc `config`, chaque Epic avec `id` (minuscules, chiffres, tirets), `n` (son nom, 40 caractères au plus) et `t` (son but en une phrase, facultatif), dans l'ordre où ils s'affichent.
+
+- Claude choisit l'Epic de chaque carte qu'il crée et le complète quand le sujet change ; Glums peut demander d'en créer, d'en renommer ou de déplacer une carte. Une carte n'a qu'un Epic. La catégorie `c` reste : elle dit le métier (contenu, art, technique), l'Epic dit le but.
+- L'Epic ne change pas l'ordre. La vue « Par Epic » montre un titre par Epic (son but, le nombre de cartes, combien au-dessus de la limite, le coût), puis ses cartes dans l'ordre de Glums avec leur numéro de rang. Les flèches y déplacent une carte parmi celles de son Epic seulement ; glisser une carte et la limite se fait dans « Mon ordre ».
+- Les cartes livrées gardent leur Epic si elles en ont un ; on ne revient pas en arrière sur les anciennes.
 
 ## La page
 
@@ -75,7 +84,7 @@ node backlog/page.mjs verifier page.html
 node backlog/page.mjs extraire page.html
 ```
 
-`config.json` : `titre`, `description`, `polices`, `titres`, `texte`, `couleurs`, `reco`. Tout est facultatif sauf `titre`. Les couleurs reprennent celles du projet.
+`config.json` : `titre`, `description`, `polices`, `titres`, `texte`, `couleurs`, `reco`, `epics`. Tout est facultatif sauf `titre`. Les couleurs reprennent celles du projet.
 
 `maj` garde les cartes et les réglages, et reprend tout le reste du gabarit. Elle refuse d'écrire si une carte a changé.
 
@@ -84,7 +93,7 @@ node backlog/page.mjs extraire page.html
 Quand Glums change le fonctionnement du backlog dans un projet, trois cas :
 
 - **Contenu** (une carte, son texte, son étape) : la page du projet seulement.
-- **Réglage du projet** (couleurs, catégories, libellés de P1) : le bloc `config` ou les cartes de ce projet seulement.
+- **Réglage du projet** (couleurs, catégories, liste des Epic, libellés de P1) : le bloc `config` ou les cartes de ce projet seulement.
 - **Méthode** (une règle, un champ, une fonction ou l'aspect de la page) : ici, donc pour tous les projets. C'est le cas par défaut.
 
 Une demande sur le tableau ou la méthode a aussi sa carte, comme toute demande. Glums a demandé que la méthode suive tout de suite : on la change dans la foulée et la carte est livrée dans le même mouvement.
