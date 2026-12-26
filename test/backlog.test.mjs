@@ -41,6 +41,11 @@ assert.equal(verifier([{ ...cartes[0], ep: 'ftue' }], EP).erreurs.length, 0);
 assert.ok(verifier([{ ...cartes[0], ep: 'autre' }], EP).erreurs.length, 'Epic inconnu');
 assert.equal(verifier([{ ...cartes[0], im: ['img/JEU-1-1.webp'] }]).erreurs.length, 0);
 for (const im of [[], ['../x.webp'], ['img/a b.webp'], ['https://x.y/a.png'], 'img/a.webp']) assert.ok(verifier([{ ...cartes[0], im }]).erreurs.length, 'images : ' + JSON.stringify(im));
+
+assert.equal(verifier([{ ...cartes[0], v: '4.156' }]).erreurs.length, 0);
+assert.equal(verifier([{ ...cartes[0], v: '4.156.1' }]).erreurs.length, 0);
+for (const v of ['v4.156', '4', 4.156, '4.156 ']) assert.ok(verifier([{ ...cartes[0], v }]).erreurs.length, 'version : ' + JSON.stringify(v));
+assert.ok(verifier([{ ...cartes[0], s: 'En cours', f: 'https://claude.ai/code/session_x' }]).avis.some(a => /version visée/.test(a)));
 assert.ok(verifier([{ ...cartes[0] }], EP).erreurs.length, 'carte ouverte sans Epic');
 assert.ok(verifier([{ ...cartes[0], ep: 'ftue' }]).erreurs.length, 'ep sans liste d\'Epic');
 assert.ok(verifier(cartes, { epics: [{ id: 'A B', n: 'x' }] }).erreurs.length, 'identifiant d\'Epic');

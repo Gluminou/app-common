@@ -47,6 +47,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 | `r` | Avis de Claude : `P1`, `P2`, `P3`. Les libellés sont propres au projet |
 | `k` | Coût en argent : `0` gratuit, `1` moins de 1 $, `2` 1 à 5 $, `3` 5 à 8 $, `4` 8 à 15 $, `5` 15 à 25 $, `6` plus de 25 $ |
 | `s` | Étape, seulement pendant le travail |
+| `v` | Version visée par une carte en cours (`4.156`, `4.156.1`) : le fil qui gère les sorties la pose quand la carte entre dans une version prévue, et la change si elle glisse. Sans `v`, la page affiche « Version à décider » : ne jamais en inventer une. Inutile une fois livrée (`d` dit la version réelle) |
 | `f` | Lien du fil qui travaille sur la carte : l'adresse de sa session, `https://claude.ai/code/session_…`. Dans le kanban, toucher la carte ouvre ce fil ; sans `f`, la carte n'est pas un lien |
 | `d`, `w` | Version ou nature de la livraison, et date UTC `2026-12-22T04:28Z` |
 
