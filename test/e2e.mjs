@@ -11,7 +11,7 @@ await new Promise(r => srv.listen(0, r)); const base = `http://127.0.0.1:${srv.a
 // fake GitHub: repos Gluminou/app1-data and app2-data, keys with permissions
 const repos = { 'Gluminou/app1-data': { file: null, sha: null, n: 0 }, 'Gluminou/app2-data': { file: null, sha: null, n: 0 } };
 const keys = { FULL: { 'Gluminou/app1-data': 'rw', 'Gluminou/app2-data': 'rw' }, WIFE: { 'Gluminou/app2-data': 'r' } };
-let puts = 0, s304 = 0, forceConflict = 0, bigFile = false, badBlob = 0;
+let puts = 0, s304 = 0, forceConflict = 0, bigFile = false, badBlob = 0, staleReads = 0; // staleReads: next reads answered with the version before the last write
 const offline = new Set();
 async function gh(route, dev) {
   if (offline.has(dev)) return route.abort('internetdisconnected');
@@ -28,6 +28,7 @@ async function gh(route, dev) {
   if (!m[2]) return json(200, { full_name: name });
   if (req.method() === 'GET') {
     if (!R.file) return json(404, { message: 'Not Found' });
+    if (staleReads > 0 && R.prev) { staleReads--; return json(200, { sha: R.prev.sha, content: Buffer.from(R.prev.file).toString('base64'), encoding: 'base64' }, { etag: `"${R.prev.sha}"` }); }
     const etag = `"${R.sha}"`;
     if (req.headers()['if-none-match'] === etag) { s304++; return route.fulfill({ status: 304, headers: { 'access-control-allow-origin': '*', etag } }); }
     return json(200, { sha: R.sha, content: bigFile ? '' : Buffer.from(R.file).toString('base64'), encoding: bigFile ? 'none' : 'base64' }, { etag });
@@ -37,7 +38,7 @@ async function gh(route, dev) {
     const b = JSON.parse(req.postData());
     if (forceConflict > 0) { forceConflict--; R.n++; R.sha = 'x' + R.n; R.file = R.file || JSON.stringify({ data: {}, t: {} }); return json(409, { message: 'conflict' }); }
     if ((b.sha || null) !== R.sha) return json(409, { message: 'sha mismatch' });
-    R.n++; R.sha = 's' + R.n; R.file = Buffer.from(b.content, 'base64').toString(); puts++;
+    R.prev = R.file ? { sha: R.sha, file: R.file } : null; R.n++; R.sha = 's' + R.n; R.file = Buffer.from(b.content, 'base64').toString(); puts++;
     return json(R.n === 1 ? 201 : 200, { content: { sha: R.sha } });
   }
 }
@@ -90,6 +91,26 @@ assert.equal(remote('Gluminou/app1-data').lang, 'en', 'big file read through its
 badBlob = 1; await b1.evaluate(() => localStorage.setItem('lang', 'es')); await sync(b1);
 assert.deepEqual(await items(b1), ['c', 'd', 'e'], 'bad read left B alone'); assert.deepEqual(JSON.parse(remote('Gluminou/app1-data').items).map(x => x.id).sort(), ['c', 'd', 'e'], 'bad read wiped nothing');
 await sync(b1); assert.equal(remote('Gluminou/app1-data').lang, 'es', 'next round went through'); bigFile = false;
+// right after a write GitHub can still answer the version before it: that old copy must never undo what was just sent (TEC-46)
+await sync(a1); await a1.evaluate(() => { localStorage.setItem('ck-fight', '3'); }); await sync(a1);
+await a1.evaluate(() => { localStorage.setItem('ck-fight', '7'); localStorage.setItem('ck-stars', '1'); }); await sync(a1);
+staleReads = 1; await sync(a1);
+assert.equal(await a1.evaluate(() => localStorage.getItem('ck-fight')), '7', 'old copy did not roll back a changed key');
+assert.equal(await a1.evaluate(() => localStorage.getItem('ck-stars')), '1', 'old copy did not remove a new key');
+await sync(a1); assert.equal(remote('Gluminou/app1-data')['ck-fight'], '7'); assert.equal(remote('Gluminou/app1-data')['ck-stars'], '1');
+// same with a change waiting, and a finished fight whose key was removed: nothing comes back, and the change still goes out
+await a1.evaluate(() => localStorage.removeItem('ck-fight')); await sync(a1);
+await a1.evaluate(() => localStorage.setItem('ck-stars', '2')); staleReads = 1; await sync(a1); await sync(a1);
+assert.equal(await a1.evaluate(() => localStorage.getItem('ck-fight')), null, 'removed key did not come back');
+assert.equal(remote('Gluminou/app1-data')['ck-fight'], undefined); assert.equal(remote('Gluminou/app1-data')['ck-stars'], '2', 'waiting change went out');
+// the page reloaded in between (the app restarts after a fight): the replaced versions are still known
+await a1.evaluate(() => localStorage.setItem('ck-stars', '3')); await sync(a1); staleReads = 1;
+await a1.reload(); await a1.waitForTimeout(500); assert.equal(await a1.evaluate(() => localStorage.getItem('ck-stars')), '3', 'known after a reload');
+// a real change from another device right after our write is still taken
+await sync(b1); await a1.evaluate(() => localStorage.setItem('ck-stars', '4')); await sync(a1);
+await sync(b1); await b1.evaluate(() => localStorage.setItem('ck-stars', '5')); await sync(b1); await sync(a1);
+assert.equal(await a1.evaluate(() => localStorage.getItem('ck-stars')), '5', 'change made elsewhere still arrives');
+await a1.evaluate(() => { localStorage.removeItem('ck-stars'); }); await sync(a1); await sync(b1);
 // quiet polls use 304
 const before = s304; await sync(a1); await a1.evaluate(() => window.appSync.sync()); 
 // shared key: app2 on device A connects by itself (same address)
