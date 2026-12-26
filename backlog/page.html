@@ -114,7 +114,7 @@ body.cmp li.op{opacity:1;z-index:8}@media(hover:hover){body.cmp li:not(.drag):ho
 #lbi{max-width:96vw;max-height:84vh;object-fit:contain;border-radius:8px;background:#fff}#lbc{color:#fff;font-size:14px;margin:0;text-align:center}
 #lb button{position:absolute;background:rgba(255,255,255,.92);color:#21182e;border:0;border-radius:50%;width:48px;height:48px;font-size:24px;line-height:1;cursor:pointer}#lbx{top:12px;right:12px}#lbp{left:10px;top:50%}#lbn{right:10px;top:50%}#lb button[hidden]{display:none}
 /* « juste sous la limite »: the colour of the limit bar */
-.ud button.und{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}
+.ud button.und{background:#b3261e;border-color:#b3261e;color:#fff;font-weight:700}.ud button.ovr{background:#2b8a3e;border-color:#2b8a3e;color:#fff;font-weight:700}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><div class="w"><h1>@@TITRE@@</h1>
@@ -200,7 +200,7 @@ const filtered=()=>Object.values(F).some(s=>s.size)||$('q').value.trim();
 function card(i,k,len,rank,inb){const x=BY[i],mine=view==='mine'||view==='ep';
  if(i===LIM)return `<li data-id="${LIM}" class="lim"><button class="h" aria-label="Déplacer la limite de développement">⠿</button><div class="n">🛑</div><div><p class="t">Limite de développement : rien en dessous n'est développé.</p></div><div class="ud"><button data-m="-1" aria-label="Monter la limite" ${k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre la limite" ${k<len-1?'':'disabled'}>▼</button></div></li>`;
  const ud=inb?`<button data-m="top" aria-label="Placer ${esc(i)} en haut de mon ordre" title="En haut">⤒</button><button data-m="bottom" aria-label="Placer ${esc(i)} en bas de mon ordre" title="En bas">⤓</button><button data-m="under" aria-label="Placer ${esc(i)} juste sous la limite" title="Juste sous la limite" class="und">↓</button>`
-  :`<button data-m="-1" aria-label="Monter" ${mine&&k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre" ${mine&&k<len-1?'':'disabled'}>▼</button>`;
+  :`${below(i)?`<button data-m="over" aria-label="Placer ${esc(i)} juste au-dessus de la limite" title="Juste au-dessus de la limite" class="ovr">↑</button>`:''}<button data-m="-1" aria-label="Monter" ${mine&&k>0?'':'disabled'}>▲</button><button data-m="1" aria-label="Descendre" ${mine&&k<len-1?'':'disabled'}>▼</button>`;
  const del=`<button class="del" data-del="1" aria-label="Supprimer ${esc(i)}" title="Supprimer">✕</button>`;
  const hc=EPICS.length&&EPC[x.epk];let tg='';
  return `<li data-id="${esc(i)}" class="${!inb&&below(i)?'below':''}${inb?' inb':''}${hc?' hasep':''}${sel.has(i)?' sel':''}${pkOpen===i?' op':''}"${hc?epst(x.epk):''}${selMode?` aria-selected="${sel.has(i)}"`:''}><button class="h" aria-label="Déplacer ${esc(i)}" ${view==='mine'?'':'disabled'}>⠿</button><div class="n">${inb?'?':rank}</div><div class="cb"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p class="tx">${esc(x.t)}</p>`:''}${ims(x)}<div class="tags">${tg=`${EPICS.length&&(inb||view!=='ep')?`<span class="tg ep">${esc(epn(x.epk))}</span>`:''}${valOpen(x)?'<span class="tg val">À valider</span>':''}${!inb&&below(i)?'<span class="tg stop">Sous la limite</span>':''}${x.s?`<span class="tg nw">${esc(x.s)}</span>`:''}${x.s&&!x.d?verTag(x):''}${!EPICS.length&&inb?'<span class="tg nw">Nouveau, à trier</span>':''}${/^Bug/.test(x.o)?`<span class="tg bug">${x.o==='Bug signalé'?'Bug signalé par toi':'Bug'}</span>`:''}${imsOf(x).length?`<span class="tg imc" title="Images">🖼 ${imsOf(x).length}</span>`:''}<span class="tg ${x.r}">${RL[x.r]}</span><span class="tg">Effort ${x.e}</span><span class="tg">Coût : ${esc(KL[x.kk])}</span><span class="tg">${esc(x.c)}</span>${x.o&&!/^Bug/.test(x.o)?`<span class="tg">${esc(x.o)}</span>`:''}`}</div></div><div class="ud">${ud}${del}</div><div class="pk"><p class="t"><span class="id">${esc(i)}</span>${x.n?`<span class="ti">${esc(x.n)}</span>`:esc(x.t)}</p>${x.n?`<p>${esc(x.t)}</p>`:''}${ims(x)}<div class="tags">${tg}</div></div></li>`}
@@ -324,11 +324,13 @@ function applyVisible(newVis){const known=new Set(order),extra=newVis.filter(i=>
   if(nx)order.splice(order.indexOf(nx),0,e);else if(pv)order.splice(order.indexOf(pv)+1,0,e);else order.push(e)}}
 // where: 'top', 'bottom' or 'under' = right below the development limit (1.4.1, Glums 26/12: send a card to sort there)
 const afterLim=ids=>{const l=order.indexOf(LIM);l<0?order.push(...ids):order.splice(l+1,0,...ids)};
-function place(i,where){if(where==='top')order=[i,...order];else if(where==='under')afterLim([i]);else order=[...order,i];render();save();status(`${i} placé ${where==='top'?'en haut de ton ordre':where==='under'?'juste sous la limite':'en bas de ton ordre'}`)}
+// 'over' (1.11.0, Glums 26/12: « remonter une carte en dessous de la limite au-dessus ») = right above the limit
+const beforeLim=ids=>{const l=order.indexOf(LIM);l<0?order.push(...ids):order.splice(l,0,...ids)};
+function place(i,where){order=order.filter(x=>x!==i);if(where==='top')order=[i,...order];else if(where==='under')afterLim([i]);else if(where==='over')beforeLim([i]);else order=[...order,i];render();save();status(`${i} placé ${where==='top'?'en haut de ton ordre':where==='under'?'juste sous la limite':where==='over'?'juste au-dessus de la limite':'en bas de ton ordre'}`)}
 // several cards at once: sel holds ids (ranked or inbox); moves keep their current relative order
 const selOrdered=()=>{const inb=inbox();return [...order.filter(i=>sel.has(i)),...inb.filter(i=>sel.has(i))]};
 function moveSel(g){const ids=selOrdered();if(!ids.length)return;const S=new Set(ids);order=order.filter(i=>!S.has(i));
- if(g==='top')order=[...ids,...order];else if(g==='bottom')order=[...order,...ids];else if(g==='under')afterLim(ids);else{const l=order.indexOf(LIM);l<0?order.push(...ids):order.splice(l,0,...ids)}
+ if(g==='top')order=[...ids,...order];else if(g==='bottom')order=[...order,...ids];else if(g==='under')afterLim(ids);else beforeLim(ids)
  sel.clear();render();save();status(`${ids.length} carte${ids.length>1?'s':''} déplacée${ids.length>1?'s':''} ${g==='top'?'en haut':g==='bottom'?'en bas':g==='under'?'juste sous la limite':'juste avant la limite'}`)}
 function setSelMode(on){selMode=on;sel.clear();render()}
 // « Terminé depuis ta dernière visite »: state/seen {w} = newest delivery time already seen
@@ -351,7 +353,7 @@ document.querySelector('main').addEventListener('click',e=>{if(e.target.id==='se
  const d=e.target.closest('button[data-del]'),bk=e.target.closest('button[data-back]');
  if(d)return delItem(d.closest('li').dataset.id);if(bk)return backItem(bk.dataset.back,null);
  const b=e.target.closest('button[data-m]');if(!b)return;const li=b.closest('li'),id=li.dataset.id;
- if(b.dataset.m==='top'||b.dataset.m==='bottom'||b.dataset.m==='under')return place(id,b.dataset.m);
+ if(['top','bottom','under','over'].includes(b.dataset.m))return place(id,b.dataset.m);
  if(view!=='mine'&&view!=='ep')return;const ids=view==='ep'?shown().filter(i=>BY[i].epk===BY[id].epk):shown(),p=ids.indexOf(id),q=p+(+b.dataset.m);if(q<0||q>=ids.length)return;
  [ids[p],ids[q]]=[ids[q],ids[p]];applyVisible(ids);render();save();
  document.querySelector(`#list li[data-id="${CSS.escape(ids[q])}"] button[data-m="${b.dataset.m}"]`)?.focus()});

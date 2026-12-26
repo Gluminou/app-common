@@ -25,3 +25,4 @@
 | 1.9.4 | 2026-12-26 | Monstres Malins | « À valider » : mêmes tailles de texte que les cartes de la liste (titre comme un titre de carte, question comme le texte court), au lieu d'un texte plus grand. |
 | 1.10.0 | 2026-12-26 | Monstres Malins | Une carte à laquelle on a répondu quitte « À valider » tout de suite ; une ligne « Ta réponse sur … » avec « Annuler » reste une dizaine de secondes. |
 | 1.10.1 | 2026-12-26 | Carnet de recettes | Correctif signalé par Glums : un tableau jamais rangé (pas de `state/order`) montrait toutes ses cartes déjà rangées au-dessus de la limite, sans section « À trier ». Il part maintenant avec toutes ses cartes dans « À trier », comme le dit la méthode, et la limite seule dans la liste. Les tableaux déjà rangés ne changent pas. |
+| 1.11.0 | 2026-12-26 | Monstres Malins | Bouton ↑ vert sur chaque carte sous la limite : la place juste au-dessus de la limite d'un toucher, en vue détaillée comme en « Une ligne ». |

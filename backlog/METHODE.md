@@ -13,7 +13,7 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 ## Le cycle
 
 1. **Entrée.** Chaque bug, demande ou idée devient une carte tout de suite, même si elle est traitée dans la foulée, et d'où qu'elle vienne : conversation principale, fil de travail, remarque sur une capture. Avant de créer, chercher une carte qui couvre déjà le sujet et la compléter. Dire à Glums les ID créés ou complétés.
-2. **Tri.** Une nouvelle carte arrive dans « À trier ». Elle y reste tant que Glums ne l'a pas placée. Il la place en la glissant, ou d'un toucher en haut, en bas ou juste sous la limite. Une carte non triée n'est pas développée.
+2. **Tri.** Une nouvelle carte arrive dans « À trier ». Elle y reste tant que Glums ne l'a pas placée. Il la place en la glissant, ou d'un toucher en haut, en bas ou juste sous la limite. Une carte sous la limite a un ↑ vert qui la remonte d'un toucher juste au-dessus de la limite (1.11.0). Une carte non triée n'est pas développée.
 3. **Limite de développement.** La barre rouge. Rien en dessous n'est développé ni publié, même si le code est déjà prêt : il attend que la carte remonte.
 4. **Choix du travail suivant.** Relire l'ordre enregistré juste avant de choisir, jamais de mémoire. Prendre la carte la plus haute au-dessus de la limite qui n'est ni en cours ni bloquée. Si elle est bloquée, dire par quoi et passer à la suivante.
 5. **En cours.** Mettre l'étape dans `s` dès le début du travail. La carte quitte la liste, passe dans le kanban et garde sa place dans l'ordre. `s` vaut aussi réservation : une carte qui porte `s` appartient au fil qui l'a posée, un autre fil ne la prend pas. Le fil met en même temps son lien dans `f`, pour que Glums l'ouvre d'un toucher.
