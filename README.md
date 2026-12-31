@@ -21,7 +21,7 @@ Every app has:
 - `index.html` (built from a source file when the app has a build step), `manifest.webmanifest`, `icon-180.png`, `icon-192.png`, `icon-512.png`, and the page links to the manifest and the 180 icon.
 - `updates.js`, `version.json`, `changelog.json`, `tools/release.mjs` (with `tools/release.json` when the page has a build).
 - `.github/workflows/verification.yml` running `verify.mjs` and `check-common.mjs`, plus any build check of its own.
-- `sync.js`, an `APP_SYNC` declaration in the page and the private repo `Gluminou/<app>-data`. The page redraws when `sync.js` fires a `storage` event for one of its keys.
+- `sync.js`, an `APP_SYNC` declaration in the page and the private repo `Gluminou/<app>-data`. The page redraws when `sync.js` fires a `storage` event for one of its keys. Load it before the app's own scripts and declare `first: true` when losing a save would hurt (a game): an old value brought back by the device's storage is then never sent, and is put right before the app reads it.
 - **Locked by default.** Without a key that opens its private repo, an app shows only a full-screen card asking for the key. `lock: false` is refused by the CI check.
 - **Content in the private repo.** Whatever is personal and built into an app (recipes, songs, a schedule, a floor plan, a duty list, a budget) is not in its public repo: it is a JSON file in `Gluminou/<app>-data`, written into that repo's `data.json` under the key named by `content` in `APP_SYNC`, with `node tools/content.mjs put <content.json> data.json <key>`. The page reads it from the device's storage at start, and reloads itself when it changes.
 
@@ -47,6 +47,7 @@ Every app has:
 node test/merge.test.mjs     # merge rules of sync.js
 node test/backlog.test.mjs   # the backlog template and its upgrade
 node test/e2e.mjs            # two simulated devices against a fake GitHub (needs Playwright)
+node test/retour.mjs         # storage gone back in time, full storage, offline saves (needs Playwright)
 node test/lock.mjs           # the key screen, content arriving, revoked key, disconnect
 node test/footer.mjs         # the folded footer: one line, the gear opens sync and updates
 node test/release.test.mjs   # build stamps always go up, verify.mjs refuses one that does not

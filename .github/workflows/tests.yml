@@ -31,6 +31,9 @@ jobs:
       # write conflict, view-only key, refused key, key shared between apps, French.
       - name: Sync between two devices
         run: node test/e2e.mjs
+      # A storage that goes back in time, a full storage, offline saves: no old value ever replaces a good one.
+      - name: Storage that goes back
+        run: node test/retour.mjs
       - name: Locked app
         run: node test/lock.mjs
       # The folded footer: one line, the gear opens the sync section and the update tools.

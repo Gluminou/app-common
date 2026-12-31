@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><body><h1>app6</h1>
+<script>
+// loaded before the app's own scripts: every save goes through sync.js (first: true)
+const APP_SYNC={app:"app6",prefixes:["g."],content:"g-content",lock:false,first:true,grow:/^g\.lvl/,
+ merge(k,b,l,r,latest){if(k!=='g.day')return;const L=JSON.parse(l),R=JSON.parse(r);if(L.d!==R.d)return L.d>R.d?l:r;return JSON.stringify({d:R.d,done:[...new Set([...R.done,...L.done])].sort()})}};
+</script>
+<script src="sync.js"></script>
+<script>
+const get=(k,d)=>{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)},set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+// what the app reads first, and a save made by itself while it opens
+window.boot={lvl:get('g.lvl',0),list:get('g.list',[]).length};
+if(get('g.day',{}).d!==window.name&&/^d/.test(window.name))set('g.day',{d:window.name,done:[]});
+function win(id){set('g.lvl',get('g.lvl',0)+1);set('g.list',[...get('g.list',[]),{id}])}
+function done(i){const x=get('g.day',{});set('g.day',{d:x.d,done:[...x.done,i]})}
+</script>
+<div id="app-updates"></div></body></html>
