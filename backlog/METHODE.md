@@ -30,6 +30,8 @@ Un projet = une page « Backlog <projet> » (artefact privé, une seule par proj
 
 **Cadre du moment.** Glums peut fixer un cadre provisoire (par exemple « seulement le contenu d'une classe »). Une carte hors cadre reste à sa place mais n'est pas prise, même au-dessus de la limite ; on passe à la suivante et on lui dit lesquelles on saute. Le cadre est noté dans la mémoire du projet, avec sa date.
 
+**Règle immuable : le développement ne s'arrête jamais (1.12.0).** Tant qu'une carte au-dessus de la limite peut avancer, le développement continue : dès qu'une carte est prête, la suivante démarre, sans attendre de message. Une version figée (campagne de tests, gel avant une sortie) empêche de publier, pas de développer sur une branche. Une carte commencée porte `s` tout de suite, pour apparaître aussitôt dans le kanban. Seules attendent les cartes qui ont besoin de l'accord de Glums (dépense, écran redessiné, choix) ou d'un événement extérieur ; s'il ne reste qu'elles, le dire à Glums en nommant chacune et ce qu'elle attend. « Rien à faire » n'est jamais une réponse tant qu'il reste du backlog. Cette règle ne se modifie pas sans une demande explicite de Glums.
+
 **Travail en parallèle.** Plusieurs cartes peuvent avancer en même temps, toujours prises du haut vers le bas. Une branche par carte. Une carte dont le code est prêt porte « Code prêt » et attend la version suivante. On regroupe les cartes prêtes en une version plutôt que d'en publier plusieurs d'affilée. S'il y a plusieurs fils, un seul publie les versions ; les autres livrent leur branche.
 
 ## La carte
